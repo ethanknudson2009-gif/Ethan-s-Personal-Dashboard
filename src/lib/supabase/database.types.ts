@@ -1186,6 +1186,51 @@ export type Database = {
           },
         ]
       }
+      usda_foods: {
+        Row: {
+          carbs: number
+          category: string | null
+          fat: number
+          fiber: number | null
+          id: number
+          kcal: number
+          name: string
+          portions: Json
+          protein: number
+          search: unknown
+          source: string
+          sugar: number | null
+        }
+        Insert: {
+          carbs?: number
+          category?: string | null
+          fat?: number
+          fiber?: number | null
+          id: number
+          kcal: number
+          name: string
+          portions?: Json
+          protein?: number
+          search?: unknown
+          source: string
+          sugar?: number | null
+        }
+        Update: {
+          carbs?: number
+          category?: string | null
+          fat?: number
+          fiber?: number | null
+          id?: number
+          kcal?: number
+          name?: string
+          portions?: Json
+          protein?: number
+          search?: unknown
+          source?: string
+          sugar?: number | null
+        }
+        Relationships: []
+      }
       workout_sets: {
         Row: {
           created_at: string
@@ -1283,6 +1328,31 @@ export type Database = {
     Functions: {
       notify_tick: { Args: never; Returns: undefined }
       purge_trash: { Args: never; Returns: undefined }
+      search_usda: {
+        Args: { lim?: number; q: string }
+        Returns: {
+          carbs: number
+          category: string | null
+          fat: number
+          fiber: number | null
+          id: number
+          kcal: number
+          name: string
+          portions: Json
+          protein: number
+          search: unknown
+          source: string
+          sugar: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "usda_foods"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       [_ in never]: never
