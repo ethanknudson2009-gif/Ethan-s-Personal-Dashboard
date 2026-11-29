@@ -83,6 +83,7 @@
 - [x] Food tracker (Nov 24–29, migrations 0022–0023): a **Food page** (`/food`) with a calorie ring, protein/carbs/fat bars, meals, a day picker, a 2-week chart and coach notes. Add food five ways: search 14,000+ foods (our own 1,000+ food library with restaurant menus + 13,224 USDA foods, public domain) with an amount picker; say or type a whole meal (each food gets its own amount and macros); a photo Claude reads through the connector; scan a barcode (remembered after the first time); or custom numbers saved to "My foods". Tap a food to resize (×½…×2), fix, move or remove it (Undo). Goals can be suggested from weight and plan.
 - [x] Claude connector food tools: `search_foods`, `estimate_meal`, `get_food_day`, `get_food_week` (weekly check-in), `get_food_photos`, `dismiss_food_photo`, `log_food` (many foods, only after Ethan says yes), `fix_food`
 - [x] Barcode lookup of new products (Nov 29): Open Food Facts (free, no account; Ethan OK'd it), credited in the app. Foods saved with a barcode win over it.
+- [x] Food extras (Nov 29): "Your usual breakfast/lunch…" one-tap list in search, "Save this meal as one food", a My foods list with remove + Undo, and meals said without "ate" ("2 big macs from mcdonalds") go to Food.
 - [ ] Calories later: Meal What-If, adaptive goals from weight trend
 
 ## Phase 4: Life

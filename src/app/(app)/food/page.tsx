@@ -13,6 +13,7 @@ import { FoodSummary } from "@/components/food/food-summary";
 import { FoodLog } from "@/components/food/food-log";
 import { FoodTrend } from "@/components/food/food-trend";
 import { FoodPhotos, type WaitingPhoto } from "@/components/food/food-photos";
+import { MyFoods, type SavedFood } from "@/components/food/my-foods";
 
 const TONE = { good: "#15a690", info: "var(--color-muted)", nudge: "#c98420" };
 
@@ -36,7 +37,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   const date = asked > today ? today : asked;
   const isToday = date === today;
 
-  const [day, trend, { data: photoRows }, { data: recentRows }] = await Promise.all([
+  const [day, trend, { data: photoRows }, { data: recentRows }, { data: myRows }] = await Promise.all([
     loadFoodDay(supabase, date, timeZone),
     loadFoodTrend(supabase, date, 14),
     supabase.from("food_photos").select("id, storage_path, meal, note, on_date").eq("status", "waiting").order("created_at", { ascending: false }).limit(12),
@@ -46,7 +47,20 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       .gte("on_date", addDays(today, -30))
       .order("created_at", { ascending: false })
       .limit(400),
+    supabase.from("my_foods").select("id, name, brand, serving, grams, calories, protein_g, carbs_g, fat_g, barcode").order("name").limit(300),
   ]);
+  const myFoods: SavedFood[] = (myRows ?? []).map((f) => ({
+    id: f.id,
+    name: f.name,
+    brand: f.brand,
+    serving: f.serving,
+    grams: f.grams === null ? null : Number(f.grams),
+    calories: f.calories,
+    protein: Number(f.protein_g),
+    carbs: Number(f.carbs_g),
+    fat: Number(f.fat_g),
+    barcode: f.barcode,
+  }));
 
   // Signed links (one hour) so only you can see your photos.
   const paths = (photoRows ?? []).map((p) => p.storage_path);
@@ -104,6 +118,8 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       )}
 
       <FoodTrend days={trend} goal={day.goals.calories} selected={date} />
+
+      <MyFoods foods={myFoods} />
 
       <p className="px-1 text-center text-[11px] leading-relaxed text-faint">
         Calories are estimates and can be off by 20–30%, especially for restaurant food and photos. {USDA_CREDIT} (public domain). {OFF_CREDIT}.

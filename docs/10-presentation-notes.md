@@ -83,11 +83,12 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 - **Goals:** suggested from body weight + plan (lose/maintain/gain) and how often I train.
 - Barcodes: scan with the camera → Open Food Facts (a free open database of packaged foods).
   Our rule is to ask before adding any outside service, so it waited for my OK first.
+- Your usual foods per meal are one tap; a whole meal (your usual Chipotle order) can be saved as one food. Ask Claude "how did I eat this week?" for a check-in.
 
 ## 6. Numbers worth a slide
 
-- 125+ commits (every one small and explained, the history is part of the project)
-- 5,300+ automated tests
+- 130+ commits (every one small and explained, the history is part of the project)
+- 5,400+ automated tests
 - 483 exercises · 1,000+ library foods + 13,224 USDA foods
 - $0 spent
 
