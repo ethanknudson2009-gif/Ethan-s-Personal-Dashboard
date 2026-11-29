@@ -232,7 +232,10 @@ textarea {
 }
 .hero {
   position: relative;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled sideways when
+     something inside it gets focus, which slid the card's content off-screen
+     (the glow layer below is wider than the card). */
+  overflow: clip;
   isolation: isolate;
 }
 .hero::before {
@@ -257,6 +260,11 @@ textarea {
   background:
     radial-gradient(35% 35% at 25% 30%, rgb(61 220 151 / 0.28), transparent 70%),
     radial-gradient(30% 30% at 75% 65%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%);
+}
+.hero-food::before {
+  background:
+    radial-gradient(35% 35% at 25% 30%, rgb(255 181 71 / 0.26), transparent 70%),
+    radial-gradient(30% 30% at 75% 65%, rgb(91 140 255 / 0.18), transparent 70%);
 }
 .glow-work { box-shadow: 0 0 0 1px rgb(255 181 71 / 0.5), 0 0 26px -6px rgb(255 181 71 / 0.6); }
 .glow-money { box-shadow: 0 0 0 1px rgb(61 220 151 / 0.5), 0 0 26px -6px rgb(61 220 151 / 0.6); }
