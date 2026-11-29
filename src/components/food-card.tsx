@@ -2,6 +2,7 @@
 
 /** Today's food: a calorie bar toward your goal, what you ate, and quick add. */
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { deleteFoodAction, logFoodAction, setCalorieGoalAction } from "@/app/(app)/life/actions";
 import { cx, inputClass } from "@/components/ui";
 import { useTaskSheet } from "@/components/task-sheet";
@@ -26,6 +27,9 @@ export function FoodCard({ rows, goal, weekAvg }: { rows: FoodRow[]; goal: numbe
         <h2 className="text-xs font-semibold tracking-[0.16em] uppercase" style={{ color: FOOD }}>
           🍽️ Food today
         </h2>
+        <Link href="/food" className="-my-2 ml-auto px-1 py-2 text-xs font-semibold" style={{ color: FOOD }}>
+          Open Food →
+        </Link>
         <button type="button" onClick={() => setEditingGoal((v) => !v)} className="-my-2 px-1 py-2 text-xs text-muted hover:text-ink">
           {goal ? `Goal ${goal.toLocaleString()}` : "Set a goal"}
         </button>
@@ -95,7 +99,7 @@ export function FoodCard({ rows, goal, weekAvg }: { rows: FoodRow[]; goal: numbe
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-muted">Nothing yet. Tap + and say “ate a chicken burrito 700 calories”.</p>
+        <p className="mt-3 text-sm text-muted">Nothing yet. Open Food to search, say or snap a meal.</p>
       )}
       {weekAvg !== null && <p className="mt-3 text-xs text-faint">7-day average: {weekAvg.toLocaleString()} cal/day</p>}
     </section>

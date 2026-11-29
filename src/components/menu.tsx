@@ -14,6 +14,7 @@ import {
   IconGrades,
   IconInbox,
   IconLife,
+  IconFood,
   IconMoney,
   IconMore,
   IconSettings,
@@ -28,6 +29,7 @@ const cx = (...c: (string | false | null | undefined)[]) =>
 export const MENU_TILES = [
   { href: "/money", label: "Money", Icon: IconMoney },
   { href: "/life", label: "Life", Icon: IconLife },
+  { href: "/food", label: "Food", Icon: IconFood },
   { href: "/calendar", label: "Calendar", Icon: IconCalendar },
   { href: "/stats", label: "Stats", Icon: IconStats },
   { href: "/plan", label: "Plan my day", Icon: IconCalendar },

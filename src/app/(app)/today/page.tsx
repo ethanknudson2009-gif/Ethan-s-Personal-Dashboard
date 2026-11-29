@@ -55,7 +55,7 @@ export default async function TodayPage() {
       .is("deleted_at", null)
       .order("started_at", { ascending: false })
       .limit(60),
-    supabase.from("food_entries").select("calories").eq("on_date", today),
+    supabase.from("food_entries").select("calories, protein_g").eq("on_date", today),
     supabase.from("profiles").select("calorie_goal, gym_split, gym_next").maybeSingle(),
     supabase.from("day_plans").select("focus_task_ids, intention, planned_at, shutdown_at").eq("on_date", today).maybeSingle(),
     supabase.from("exercises").select("id, name, muscle, bodyweight"),
@@ -63,6 +63,7 @@ export default async function TodayPage() {
   const [[classesOn, { count: inboxCount }, { data: habits }, { data: habitDone }, { count: tasksDone }, { count: habitCheckins }, { data: focused }], [{ data: money }, { data: workouts }, { data: food }, { data: profile }, { data: dayPlan }, { data: exercises }]] =
     await Promise.all([first, second]);
   const caloriesToday = (food ?? []).reduce((n, f) => n + (f.calories ?? 0), 0);
+  const proteinToday = Math.round((food ?? []).reduce((n, f) => n + Number(f.protein_g ?? 0), 0));
   const calorieGoal = profile?.calorie_goal ?? null;
   const monthMoney = monthTotals(
     (money ?? []).map((m) => ({ occurredOn: m.occurred_on, amountCents: m.amount_cents, category: m.category })),
@@ -241,11 +242,19 @@ export default async function TodayPage() {
           small={lastWorkout ? (lastWorkout === today ? "Trained today 💪" : `Last: ${formatLocalDate(lastWorkout).split(",")[0]}`) : "Start your first workout"}
         />
         <GlanceTile
-          href="/life"
+          href="/food"
           color="#ffb547"
           label="🍽️ Food"
           big={`${caloriesToday.toLocaleString()} cal`}
-          small={calorieGoal ? `${Math.max(0, calorieGoal - caloriesToday).toLocaleString()} left of ${calorieGoal.toLocaleString()}` : (food ?? []).length ? `${(food ?? []).length} logged today` : "Say “ate … 500 calories”"}
+          small={
+            calorieGoal
+              ? `${Math.max(0, calorieGoal - caloriesToday).toLocaleString()} left${proteinToday ? ` · ${proteinToday}g protein` : ""}`
+              : proteinToday
+                ? `${proteinToday}g protein today`
+                : (food ?? []).length
+                  ? `${(food ?? []).length} logged today`
+                  : "Tap to add a meal"
+          }
         />
         <GlanceTile
           href="/life"

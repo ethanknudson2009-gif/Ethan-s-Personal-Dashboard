@@ -106,6 +106,13 @@ export const IconMic = (p: IconProps) => (
   </Svg>
 );
 
+export const IconFood = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10" />
+    <path d="M17 21V3c-2 1.5-3 4-3 7v3h3" />
+  </Svg>
+);
+
 export const IconLife = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />
