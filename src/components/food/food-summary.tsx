@@ -88,7 +88,7 @@ export function FoodSummary({
 }) {
   const [editing, setEditing] = useState(false);
   return (
-    <section className="hero rounded-3xl border bg-surface/80 p-5 shadow-card" style={{ borderColor: `${FOOD_COLOR}55` }}>
+    <section className="hero hero-food rounded-3xl border bg-surface/80 p-5 shadow-card" style={{ borderColor: `${FOOD_COLOR}55` }}>
       <div className="flex items-baseline justify-between">
         <p className="text-xs font-semibold tracking-[0.16em] uppercase" style={{ color: FOOD_COLOR }}>
           {label}
@@ -100,9 +100,9 @@ export function FoodSummary({
       <div className="mt-3 flex items-center gap-5">
         <CalorieRing eaten={totals.cal} goal={goals.calories} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <p className="text-sm text-muted">
-            <span className="font-display text-lg font-semibold text-ink tabular-nums">{totals.cal.toLocaleString()}</span> eaten
-            {goals.calories ? ` of ${goals.calories.toLocaleString()}` : ""}
+          <p className="text-sm whitespace-nowrap text-muted">
+            <span className="font-display text-lg font-semibold text-ink tabular-nums">{totals.cal.toLocaleString()}</span>
+            {goals.calories ? ` / ${goals.calories.toLocaleString()} cal` : " cal eaten"}
           </p>
           <MacroBar label="Protein" value={totals.protein} goal={goals.protein} color={MACRO_COLOR.protein} />
           <MacroBar label="Carbs" value={totals.carbs} goal={goals.carbs} color={MACRO_COLOR.carbs} />
@@ -115,7 +115,7 @@ export function FoodSummary({
 }
 
 const PLANS: { id: FoodPlan; label: string; hint: string }[] = [
-  { id: "cut", label: "Lose", hint: "lose fat, keep muscle" },
+  { id: "cut", label: "Lose", hint: "lose fat" },
   { id: "maintain", label: "Maintain", hint: "stay the same" },
   { id: "bulk", label: "Gain", hint: "build muscle" },
 ];
@@ -164,9 +164,13 @@ function GoalsForm({ goals, bodyWeightLb, plan, onDone }: { goals: Goals; bodyWe
       }}
     >
       <div className="flex items-center gap-2">
-        <input value={weight} onChange={(e) => setWeight(e.target.value)} inputMode="decimal" placeholder="Weight" aria-label="Body weight in pounds" className={cx(inputClass, "w-24")} />
+        <label htmlFor="body-weight" className="text-sm text-muted">
+          Your weight
+        </label>
+        <input id="body-weight" value={weight} onChange={(e) => setWeight(e.target.value)} inputMode="decimal" placeholder="160" className={cx(inputClass, "w-20 min-w-0")} />
         <span className="text-sm text-muted">lb</span>
-        <div className="ml-auto flex gap-1" role="radiogroup" aria-label="Plan">
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Plan">
           {PLANS.map((p) => (
             <button
               key={p.id}
@@ -175,13 +179,13 @@ function GoalsForm({ goals, bodyWeightLb, plan, onDone }: { goals: Goals; bodyWe
               aria-checked={pickedPlan === p.id}
               title={p.hint}
               onClick={() => setPlan(p.id)}
-              className={cx("rounded-full border px-2.5 py-1 text-xs font-semibold", pickedPlan === p.id ? "border-transparent text-black" : "border-line text-muted")}
+              className={cx("rounded-xl border px-2 py-1.5 text-xs font-semibold", pickedPlan === p.id ? "border-transparent text-black" : "border-line text-muted")}
               style={pickedPlan === p.id ? { backgroundColor: FOOD_COLOR } : undefined}
             >
               {p.label}
+              <span className={cx("block text-[10px] font-normal", pickedPlan === p.id ? "text-black/70" : "text-faint")}>{p.hint}</span>
             </button>
           ))}
-        </div>
       </div>
       <button type="button" onClick={suggest} disabled={pending} className="mt-2 w-full rounded-xl bg-raised py-2 text-sm font-semibold">
         ✨ Suggest goals for me

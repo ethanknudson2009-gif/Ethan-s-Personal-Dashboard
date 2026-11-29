@@ -33,7 +33,7 @@ export function FoodTrend({ days, goal, selected }: { days: DayTotal[]; goal: nu
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Last 2 weeks</h2>
         <p className="text-xs text-muted tabular-nums" aria-live="polite">
-          {shown ? `${weekday(shown.date)} ${short(shown.date)}: ${shown.logged ? `${shown.cal.toLocaleString()} cal · ${Math.round(shown.protein)}g protein` : "nothing logged"}` : `Average ${avg.toLocaleString()} cal`}
+          {shown ? `${weekday(shown.date)} ${short(shown.date)}: ${shown.logged ? `${shown.cal.toLocaleString()} cal · ${Math.round(shown.protein)}g protein` : "nothing logged"}` : `Avg ${avg.toLocaleString()}${goal ? ` · - - goal ${goal.toLocaleString()}` : " cal"}`}
         </p>
       </div>
       <svg viewBox={`0 0 ${W} ${H + 18}`} className="mt-3 w-full overflow-visible" role="img" aria-label={`Daily calories, average ${avg}`} onMouseLeave={() => setHover(null)}>
@@ -42,7 +42,6 @@ export function FoodTrend({ days, goal, selected }: { days: DayTotal[]; goal: nu
         {days.map((d, i) => {
           const x = i * slot + (slot - bar) / 2;
           const h = d.logged ? Math.max(3, H - y(d.cal)) : 0;
-          const over = goal !== null && d.cal > goal * 1.05;
           const isSel = d.date === selected;
           return (
             <Link key={d.date} href={`/food?d=${d.date}`} aria-label={`${short(d.date)}: ${d.cal} calories`} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onTouchStart={() => setHover(i)}>
@@ -51,7 +50,7 @@ export function FoodTrend({ days, goal, selected }: { days: DayTotal[]; goal: nu
               {d.logged && (
                 <path
                   d={`M${x},${H} v${-(h - 4)} q0,-4 4,-4 h${bar - 8} q4,0 4,4 v${h - 4} z`}
-                  fill={over ? "var(--color-danger)" : FOOD_COLOR}
+                  fill={FOOD_COLOR}
                   opacity={hover === null ? (isSel ? 1 : 0.75) : hover === i ? 1 : 0.4}
                 />
               )}
@@ -64,9 +63,6 @@ export function FoodTrend({ days, goal, selected }: { days: DayTotal[]; goal: nu
         {goal !== null && (
           <>
             <line x1={0} x2={W} y1={y(goal)} y2={y(goal)} stroke="var(--color-muted)" strokeWidth={1} strokeDasharray="4 4" />
-            <text x={W} y={y(goal) - 4} textAnchor="end" fontSize={9} fill="var(--color-muted)">
-              goal {goal.toLocaleString()}
-            </text>
           </>
         )}
       </svg>

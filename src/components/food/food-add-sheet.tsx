@@ -166,7 +166,7 @@ function SearchTab({ recent, pending, onAdd }: { recent: QuickFood[]; pending: b
         autoFocus
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search 14,000+ foods: “chipotle bowl”, “banana”…"
+        placeholder="Search 14,000+ foods"
         className={cx(inputClass, "w-full")}
         enterKeyHint="search"
         aria-label="Search foods"
@@ -225,7 +225,7 @@ function SearchTab({ recent, pending, onAdd }: { recent: QuickFood[]; pending: b
   );
 }
 
-function AmountPicker({ food, pending, onBack, onAdd }: { food: FoodChoice; pending: boolean; onBack: () => void; onAdd: (item: NewFood) => void }) {
+function AmountPicker({ food, pending, onBack, onAdd, backLabel = "← Back to results" }: { food: FoodChoice; pending: boolean; onBack: () => void; onAdd: (item: NewFood) => void; backLabel?: string }) {
   const options = portionOptions(food);
   const [optionId, setOptionId] = useState(options[0].id);
   const [qtyText, setQtyText] = useState("1");
@@ -244,7 +244,7 @@ function AmountPicker({ food, pending, onBack, onAdd }: { food: FoodChoice; pend
   return (
     <div className="fade-in">
       <button type="button" onClick={onBack} className="text-xs text-muted hover:text-ink">
-        ← Back to results
+        {backLabel}
       </button>
       <p className="mt-2 font-display text-lg leading-snug font-semibold">{food.name}</p>
       <p className="text-xs text-muted">
@@ -260,7 +260,7 @@ function AmountPicker({ food, pending, onBack, onAdd }: { food: FoodChoice; pend
         <button type="button" aria-label="More" onClick={() => setQtyText(String(Math.round((qty + (qty >= 1 ? 1 : 0.25)) * 100) / 100))} className="h-11 w-11 rounded-xl bg-raised text-lg">
           +
         </button>
-        <select value={optionId} onChange={(e) => pickOption(e.target.value)} aria-label="Unit" className={cx(inputClass, "min-w-0 flex-1")}>
+        <select value={optionId} onChange={(e) => pickOption(e.target.value)} aria-label="Unit" className={cx(inputClass, "w-0 min-w-0 flex-1 truncate")}>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.id === "serving" ? `× ${o.label}` : o.label}
@@ -268,12 +268,23 @@ function AmountPicker({ food, pending, onBack, onAdd }: { food: FoodChoice; pend
           ))}
         </select>
       </div>
-      <div className="mt-2 flex gap-1.5">
-        {[0.5, 1, 1.5, 2].map((n) => (
-          <button key={n} type="button" onClick={() => { setOptionId("serving"); setQtyText(String(n)); }} className="rounded-full border border-line px-2.5 py-1 text-xs text-muted hover:text-ink">
-            {n === 0.5 ? "½" : n === 1.5 ? "1½" : n} serving{n > 1 ? "s" : ""}
-          </button>
-        ))}
+      <div className="mt-2 flex items-center gap-1.5">
+        <span className="text-xs text-faint">Servings:</span>
+        {[0.5, 1, 1.5, 2, 3].map((n) => {
+          const on = optionId === "serving" && qty === n;
+          return (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={on}
+              onClick={() => { setOptionId("serving"); setQtyText(String(n)); }}
+              className={cx("rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap", on ? "border-transparent text-black" : "border-line text-muted hover:text-ink")}
+              style={on ? { backgroundColor: FOOD_COLOR } : undefined}
+            >
+              {n === 0.5 ? "½" : n === 1.5 ? "1½" : n}
+            </button>
+          );
+        })}
       </div>
 
       <MacroLine cal={m.cal} protein={m.protein} carbs={m.carbs} fat={m.fat} />
@@ -293,14 +304,17 @@ function AmountPicker({ food, pending, onBack, onAdd }: { food: FoodChoice; pend
   );
 }
 
+/** Grams for reading: whole numbers, with one decimal only under 10 g ("2.4g", "41g"). */
+const g = (v: number | null) => (v === null ? "–" : v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+
 export function MacroLine({ cal, protein, carbs, fat }: { cal: number | null; protein: number | null; carbs: number | null; fat: number | null }) {
   return (
     <dl className="mt-4 grid grid-cols-4 gap-2 rounded-2xl bg-raised/60 p-3 text-center">
       {[
         ["Calories", cal ?? "?", ""],
-        ["Protein", protein ?? "–", "g"],
-        ["Carbs", carbs ?? "–", "g"],
-        ["Fat", fat ?? "–", "g"],
+        ["Protein", g(protein), "g"],
+        ["Carbs", g(carbs), "g"],
+        ["Fat", g(fat), "g"],
       ].map(([label, value, unit]) => (
         <div key={label}>
           <dt className="text-[10px] tracking-wider text-muted uppercase">{label}</dt>
@@ -563,7 +577,7 @@ function BarcodeTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFoo
   if (code && found?.food && !byHand)
     return (
       <div>
-        <AmountPicker food={found.food} pending={pending} onBack={reset} onAdd={onAdd} />
+        <AmountPicker food={found.food} pending={pending} onBack={reset} onAdd={onAdd} backLabel="← Scan another" />
         <button type="button" onClick={() => setByHand(true)} className="mt-3 w-full text-center text-xs text-muted hover:text-ink">
           Numbers don&apos;t match the label? Type them in instead
         </button>
