@@ -10,6 +10,7 @@ import { nextOccurrence, repeatFromForm } from "@/lib/tasks";
 import { describeDraft } from "@/lib/capture/handle";
 import { classesOn, type ScheduleContext } from "@/lib/schedule";
 import { coachTips } from "@/lib/gym-coach";
+import { registerFoodTools } from "@/lib/mcp/food-tools";
 
 /**
  * The Claude connector (MCP server). Claude on the web, desktop or iPhone can
@@ -558,9 +559,11 @@ export function buildMcpServer(userId: string) {
     },
   );
 
-  // ── Food and workouts: kept in the Inbox, one tap logs them ──
+  // ── Food: search, a day, meal photos, log and fix (lib/mcp/food-tools.ts) ──
+  registerFoodTools(server, db, userId, async () => (await context()).timeZone, text);
+
+  // ── Workouts: kept in the Inbox, one tap logs them ──
   for (const [name, type, label] of [
-    ["log_food", "food", "Log food Ethan ate (include calories and protein if known)"],
     ["log_workout", "workout", "Log a workout, e.g. 'bench 3x10 at 135' or 'ran 2 miles in 18 minutes'"],
   ] as const) {
     server.registerTool(

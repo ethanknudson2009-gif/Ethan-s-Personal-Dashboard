@@ -10,11 +10,11 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { loadSettings } from "@/lib/profile";
-import { toLocalDate } from "@/lib/time";
+import { toLocalDate, zonedParts } from "@/lib/time";
 import { ENTRY_COLUMNS, toEntry, type FoodEntry } from "@/lib/food/day";
 import { suggestGoals, type FoodGoals } from "@/lib/food/goals";
 import { choice, fillUnknowns, searchEverything, type FoodChoice } from "@/lib/food/search";
-import { readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/speech";
+import { mealAt, readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/speech";
 import { scaleNumbers, scaleServing } from "@/lib/food/scale";
 
 type Fail = { ok: false; error: string };
@@ -364,4 +364,32 @@ export async function deleteMyFoodAction(id: string): Promise<Ok | Fail> {
   if (error) return { ok: false, error: error.message };
   refresh();
   return { ok: true };
+}
+
+const spokenSchema = z.object({
+  said: z.string().trim().min(1).max(600),
+  fallback: z.object({ name: z.string().trim().min(1).max(120), calories: z.number().int().min(0).max(10000).nullable(), proteinG: z.number().min(0).max(1000).nullable() }),
+});
+
+/**
+ * A meal said out loud in the + sheet or the Inbox ("2 eggs, toast and an oj"):
+ * every food is saved with its own amount and macros. If no food is recognized,
+ * it's saved as one line with whatever numbers were said.
+ */
+export async function logSpokenFoodAction(input: z.input<typeof spokenSchema>): Promise<Ok<{ summary: string; ids: string[] }> | Fail> {
+  const p = spokenSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "Say what you ate" };
+  const { supabase, timeZone } = await today();
+  const read = await fillUnknowns(supabase, readMeal(p.data.said));
+  const { hour, minute } = zonedParts(new Date(), timeZone);
+  const meal = read.meal ?? mealAt(hour + minute / 60);
+  const useItems = read.items.some((i) => i.food);
+  const items: NewFood[] = useItems
+    ? read.items.map((i) => ({ name: i.name, serving: i.serving, grams: i.grams, cal: i.cal, protein: i.protein, carbs: i.carbs, fat: i.fat, foodKey: i.food?.key ?? null }))
+    : [{ name: p.data.fallback.name, cal: p.data.fallback.calories, protein: p.data.fallback.proteinG }];
+  const r = await addFoodsAction({ meal, items, source: "voice" });
+  if (!r.ok) return r;
+  const cal = items.reduce((n, i) => n + (i.cal ?? 0), 0);
+  const what = items.length === 1 ? items[0].name : `${items.length} foods`;
+  return { ok: true, ids: r.ids, summary: `${what}${cal ? ` · ${cal.toLocaleString()} cal` : ""}` };
 }

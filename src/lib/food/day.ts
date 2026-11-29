@@ -108,11 +108,13 @@ export function groupMeals(entries: FoodEntry[]): Record<Meal, FoodEntry[]> {
   return meals;
 }
 
-export async function loadGoals(supabase: SupabaseClient<Database>): Promise<GoalSettings> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("calorie_goal, protein_goal, carbs_goal, fat_goal, body_weight_lb, food_plan")
-    .maybeSingle();
+/** `userId` is only for the admin client (Claude's connector), which skips row-level security. */
+type Db = SupabaseClient<Database>;
+
+export async function loadGoals(supabase: Db, userId?: string): Promise<GoalSettings> {
+  let query = supabase.from("profiles").select("calorie_goal, protein_goal, carbs_goal, fat_goal, body_weight_lb, food_plan");
+  if (userId) query = query.eq("id", userId);
+  const { data } = await query.maybeSingle();
   return {
     goals: {
       calories: data?.calorie_goal ?? null,
@@ -125,11 +127,10 @@ export async function loadGoals(supabase: SupabaseClient<Database>): Promise<Goa
   };
 }
 
-export async function loadFoodDay(supabase: SupabaseClient<Database>, date: string, timeZone: string): Promise<FoodDay> {
-  const [{ data }, goals] = await Promise.all([
-    supabase.from("food_entries").select(ENTRY_COLUMNS).eq("on_date", date).order("eaten_at").order("created_at"),
-    loadGoals(supabase),
-  ]);
+export async function loadFoodDay(supabase: Db, date: string, timeZone: string, userId?: string): Promise<FoodDay> {
+  let query = supabase.from("food_entries").select(ENTRY_COLUMNS).eq("on_date", date);
+  if (userId) query = query.eq("user_id", userId);
+  const [{ data }, goals] = await Promise.all([query.order("eaten_at").order("created_at"), loadGoals(supabase, userId)]);
   const entries = (data ?? []).map((r) => toEntry(r, timeZone));
   return {
     date,
@@ -160,12 +161,10 @@ export function dailyTotals(rows: { on_date: string; calories: number | null; pr
   return [...map.values()];
 }
 
-export async function loadFoodTrend(supabase: SupabaseClient<Database>, end: string, days = 14): Promise<DayTotal[]> {
-  const { data } = await supabase
-    .from("food_entries")
-    .select("on_date, calories, protein_g")
-    .gte("on_date", addDays(end, -(days - 1)))
-    .lte("on_date", end);
+export async function loadFoodTrend(supabase: Db, end: string, days = 14, userId?: string): Promise<DayTotal[]> {
+  let query = supabase.from("food_entries").select("on_date, calories, protein_g").gte("on_date", addDays(end, -(days - 1))).lte("on_date", end);
+  if (userId) query = query.eq("user_id", userId);
+  const { data } = await query;
   return dailyTotals(data ?? [], end, days);
 }
 
@@ -177,4 +176,15 @@ export function averageLogged(days: DayTotal[], skip?: string): { cal: number; p
     cal: Math.round(logged.reduce((n, d) => n + d.cal, 0) / logged.length),
     protein: Math.round(logged.reduce((n, d) => n + d.protein, 0) / logged.length),
   };
+}
+
+/** "today", "yesterday", "2 days ago" or YYYY-MM-DD → a local date (default today). */
+export function dayFromWords(words: string | undefined, today: string): string | null {
+  const w = (words ?? "today").trim().toLowerCase();
+  if (!w || w === "today" || w === "tonight" || w === "this morning") return today;
+  if (w === "yesterday" || w === "last night") return addDays(today, -1);
+  const ago = /^(\d+) days? ago$/.exec(w);
+  if (ago) return addDays(today, -Number(ago[1]));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(w) && w <= today) return w;
+  return null;
 }

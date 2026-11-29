@@ -22,7 +22,8 @@ import { addMoneyAction } from "@/app/(app)/money/actions";
 import { applyFixAction, logCardioAction, logSpokenWorkoutAction, previewFixAction, type FixPreview } from "@/app/(app)/gym/actions";
 import { changeLabel, readFix } from "@/lib/gym-fix";
 import { DEFAULT_SPLIT, readWorkout, setsSummary, type GymExercise } from "@/lib/gym-speech";
-import { checkInHabitByNameAction, logFoodAction } from "@/app/(app)/life/actions";
+import { checkInHabitByNameAction } from "@/app/(app)/life/actions";
+import { logSpokenFoodAction, readMealAction, type ReadResult } from "@/app/(app)/food/actions";
 import { dollars } from "@/lib/money/summary";
 import { parse, type CaptureDraft } from "@/lib/parser";
 import { parseMany, type ManyItem } from "@/lib/parser/multi";
@@ -386,6 +387,23 @@ function Sheet({
     };
   }, [fixKey, gymFix]);
   const fix = gymFix && fixFound?.key === fixKey ? fixFound : null;
+  // A meal ("2 eggs, toast and an oj"): read it on the server (our library + USDA) to show each food first.
+  const foodText = routed?.type === "food" ? text.trim() : "";
+  const [foodRead, setFoodRead] = useState<{ text: string; read: ReadResult } | null>(null);
+  useEffect(() => {
+    if (!foodText) return;
+    let live = true;
+    const t = window.setTimeout(() => {
+      readMealAction(foodText).then((read) => {
+        if (live) setFoodRead({ text: foodText, read });
+      });
+    }, 350);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [foodText]);
+  const meal = foodRead?.text === foodText && foodRead.read.items.some((i) => i.food) ? foodRead.read : null;
   const cardioOnly = routed?.type === "workout" && !routed.sets && (routed.distanceMiles !== null || routed.minutes !== null);
   const spokenWorkout = routed && !gymFix && !money && !cardioOnly && (routed.type === "workout" || gymTalk) ? readWorkout(text, exercises, split) : null;
   const lift = spokenWorkout && (spokenWorkout.entries.length > 0 || spokenWorkout.day || spokenWorkout.skip) ? spokenWorkout : null;
@@ -420,15 +438,15 @@ function Sheet({
           : routed.type === "food"
               ? {
                   emoji: "🍽️",
-                  label: routed.title,
-                  detail: [routed.calories !== null ? `${routed.calories} cal` : "", routed.proteinG !== null ? `${routed.proteinG}g protein` : ""].filter(Boolean).join(" · "),
+                  label: meal ? meal.items.map((i) => (i.food ? `${i.name} (${i.serving})` : i.name)).join(", ") : routed.title,
+                  detail: meal
+                    ? [`${meal.total.cal.toLocaleString()} cal`, `${Math.round(meal.total.protein)}g protein`, meal.unknown ? `${meal.unknown} without a number yet` : "", meal.meal ?? ""].filter(Boolean).join(" · ")
+                    : [routed.calories !== null ? `${routed.calories} cal` : "", routed.proteinG !== null ? `${routed.proteinG}g protein` : ""].filter(Boolean).join(" · "),
                   to: "Food",
                   color: "#ffb547",
                   save: async () => {
-                    const r = await logFoodAction({ name: routed.title, calories: routed.calories, proteinG: routed.proteinG });
-                    return r.ok
-                      ? { ok: true, msg: `🍽️ ${routed.title}${routed.calories !== null ? ` · ${routed.calories} cal` : ""} → Food ✓` }
-                      : { ok: false, error: r.error, msg: "" };
+                    const r = await logSpokenFoodAction({ said: text, fallback: { name: routed.title, calories: routed.calories, proteinG: routed.proteinG } });
+                    return r.ok ? { ok: true, msg: `🍽️ ${r.summary} → Food ✓` } : { ok: false, error: r.error, msg: "" };
                   },
                 }
               : null;
@@ -1013,7 +1031,7 @@ async function saveOutsideTasks(text: string, d: CaptureDraft): Promise<Saved | 
     return asSaved(await logSpokenWorkoutAction(text));
   }
   if (d.type === "habit" && d.habitName) return asSaved(await checkInHabitByNameAction(d.habitName));
-  if (d.type === "food") return asSaved(await logFoodAction({ name: d.title, calories: d.calories, proteinG: d.proteinG }));
+  if (d.type === "food") return asSaved(await logSpokenFoodAction({ said: text, fallback: { name: d.title || "Food", calories: d.calories, proteinG: d.proteinG } }));
   return null;
 }
 

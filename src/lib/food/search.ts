@@ -61,11 +61,19 @@ export async function searchUsda(supabase: SupabaseClient<Database>, q: string, 
   return ((data ?? []) as UsdaRow[]).map(usdaToFood);
 }
 
+/**
+ * `userId`: only needed with the admin client (Claude's connector), which skips
+ * row-level security, so we filter to that one person ourselves.
+ */
+type Db = SupabaseClient<Database>;
+
 /** Saved foods whose name or nickname contains every word typed. */
-async function searchMine(supabase: SupabaseClient<Database>, q: string): Promise<Food[]> {
+async function searchMine(supabase: Db, q: string, userId?: string): Promise<Food[]> {
   const words = foodWords(q);
   if (!words.length) return [];
-  const { data } = await supabase.from("my_foods").select(MY_FOOD_COLUMNS).order("name").limit(300);
+  let query = supabase.from("my_foods").select(MY_FOOD_COLUMNS);
+  if (userId) query = query.eq("user_id", userId);
+  const { data } = await query.order("name").limit(300);
   return (data ?? [])
     .map(myFoodToFood)
     .filter((f) => {
@@ -75,8 +83,8 @@ async function searchMine(supabase: SupabaseClient<Database>, q: string): Promis
     .slice(0, 6);
 }
 
-export async function searchEverything(supabase: SupabaseClient<Database>, q: string, limit = 24): Promise<FoodChoice[]> {
-  const [mine, usda] = await Promise.all([searchMine(supabase, q), searchUsda(supabase, q, 12)]);
+export async function searchEverything(supabase: Db, q: string, limit = 24, userId?: string): Promise<FoodChoice[]> {
+  const [mine, usda] = await Promise.all([searchMine(supabase, q, userId), searchUsda(supabase, q, 12)]);
   const library = searchFoods(q, 14);
   const seen = new Set<string>();
   const out: FoodChoice[] = [];
@@ -93,9 +101,11 @@ export async function searchEverything(supabase: SupabaseClient<Database>, q: st
 }
 
 /** Finds a food by its key: "mine:<id>", "usda:<id>" or a library key. */
-export async function foodByKey(supabase: SupabaseClient<Database>, key: string): Promise<Food | null> {
+export async function foodByKey(supabase: Db, key: string, userId?: string): Promise<Food | null> {
   if (key.startsWith("mine:")) {
-    const { data } = await supabase.from("my_foods").select(MY_FOOD_COLUMNS).eq("id", key.slice(5)).maybeSingle();
+    let query = supabase.from("my_foods").select(MY_FOOD_COLUMNS).eq("id", key.slice(5));
+    if (userId) query = query.eq("user_id", userId);
+    const { data } = await query.maybeSingle();
     return data ? myFoodToFood(data) : null;
   }
   if (key.startsWith("usda:")) {
@@ -111,12 +121,12 @@ export async function foodByKey(supabase: SupabaseClient<Database>, key: string)
  * After reading a sentence: anything our library didn't know gets one more
  * try in your saved foods and the USDA list, so fewer items need a number.
  */
-export async function fillUnknowns(supabase: SupabaseClient<Database>, read: ReadMeal): Promise<ReadMeal> {
+export async function fillUnknowns(supabase: Db, read: ReadMeal, userId?: string): Promise<ReadMeal> {
   if (!read.unknown) return read;
   const items = await Promise.all(
     read.items.map(async (item) => {
       if (item.food || item.cal !== null) return item;
-      const [mine] = await searchMine(supabase, item.name);
+      const [mine] = await searchMine(supabase, item.name, userId);
       const found = mine ?? (await searchUsda(supabase, item.name, 1))[0];
       return found ? priced({ ...item, food: found, name: found.name, exact: false }, item.qty !== 1) : item;
     }),

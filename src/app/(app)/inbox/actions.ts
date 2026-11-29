@@ -7,7 +7,8 @@ import { moneyRowFromDraft, readDraft, SAVEABLE_TYPES, taskRowFromDraft } from "
 import { toLocalDate } from "@/lib/time";
 import type { ActionResult } from "@/app/(app)/tasks/actions";
 import { parse } from "@/lib/parser";
-import { checkInHabitByNameAction, logFoodAction } from "@/app/(app)/life/actions";
+import { checkInHabitByNameAction } from "@/app/(app)/life/actions";
+import { logSpokenFoodAction } from "@/app/(app)/food/actions";
 import { logCardioAction, logQuickSetsAction } from "@/app/(app)/gym/actions";
 
 /*
@@ -68,7 +69,7 @@ async function logOther(
   const done = (r: { ok: boolean; error?: string }, table: string) => (r.ok ? { ok: true as const, table } : { ok: false as const, error: r.error ?? "Couldn't save" });
   switch (d.type) {
     case "food":
-      return done(await logFoodAction({ name: d.title, calories: d.calories, proteinG: d.proteinG }), "food_entries");
+      return done(await logSpokenFoodAction({ said: text, fallback: { name: d.title || "Food", calories: d.calories, proteinG: d.proteinG } }), "food_entries");
     case "workout":
       if (d.sets) return done(await logQuickSetsAction({ said: d.title, ...d.sets }), "workout_sets");
       return done(await logCardioAction({ name: d.title, miles: d.distanceMiles, minutes: d.minutes }), "workouts");

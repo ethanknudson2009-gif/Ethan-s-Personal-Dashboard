@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageLogged, dailyTotals, groupMeals, sumEntries, toEntry } from "./day";
+import { averageLogged, dailyTotals, dayFromWords, groupMeals, sumEntries, toEntry } from "./day";
 
 const row = (over: Partial<Parameters<typeof toEntry>[0]> = {}) => ({
   id: "1",
@@ -59,5 +59,16 @@ describe("food day", () => {
     expect(averageLogged(days, "2026-11-24")).toEqual({ cal: 2000, protein: 100 });
     expect(averageLogged(days)).toEqual({ cal: 1600, protein: 65 });
     expect(averageLogged(days.slice(1, 2))).toBeNull();
+  });
+
+  it("day words for Claude", () => {
+    const today = "2026-11-29";
+    expect(dayFromWords(undefined, today)).toBe(today);
+    expect(dayFromWords("Yesterday", today)).toBe("2026-11-28");
+    expect(dayFromWords("last night", today)).toBe("2026-11-28");
+    expect(dayFromWords("3 days ago", today)).toBe("2026-11-26");
+    expect(dayFromWords("2026-11-20", today)).toBe("2026-11-20");
+    expect(dayFromWords("2026-12-20", today)).toBeNull();
+    expect(dayFromWords("next week", today)).toBeNull();
   });
 });
