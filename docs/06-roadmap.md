@@ -80,7 +80,9 @@
 - [x] Exercise library (Nov 22, migration 0019): 390 exercises with 750+ nicknames (RDL, pec deck, skull crushers, bulgarians…) in `src/lib/exercise-library.ts`, our own list. The picker searches names and nicknames and has a "🔥 Chest" tab for today's split day; the mic understands every nickname. Exercises made by hand before ("Shoulder Press") were merged into the library ones, sets kept.
 - [ ] Gym later: backup exercises, recovery map
 - [x] Food log (Nov 19, migration 0014): say what you ate with calories/protein; a Food card in Life with a daily goal bar, 7-day average, delete + undo; a Food tile on Today
-- [ ] Calories later: barcode lookup (Open Food Facts), photo logging through Claude, Meal What-If, adaptive goals
+- [x] Food tracker (Nov 24–29, migrations 0022–0023): a **Food page** (`/food`) with a calorie ring, protein/carbs/fat bars, meals, a day picker, a 2-week chart and coach notes. Add food five ways: search 14,000+ foods (our own 1,000+ food library with restaurant menus + 13,224 USDA foods, public domain) with an amount picker; say or type a whole meal (each food gets its own amount and macros); a photo Claude reads through the connector; scan a barcode (remembered after the first time); or custom numbers saved to "My foods". Tap a food to resize (×½…×2), fix, move or remove it (Undo). Goals can be suggested from weight and plan.
+- [x] Claude connector food tools: `search_foods`, `estimate_meal`, `get_food_day`, `get_food_photos`, `dismiss_food_photo`, `log_food` (many foods, only after Ethan says yes), `fix_food`
+- [ ] Calories later: barcode lookup of new products (Open Food Facts, *waiting on Ethan's OK*), Meal What-If, adaptive goals from weight trend
 
 ## Phase 4: Life
 - [x] Habits with a strength score and streaks (Life tab), XP and levels

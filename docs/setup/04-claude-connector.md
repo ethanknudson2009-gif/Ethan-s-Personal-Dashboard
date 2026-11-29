@@ -24,7 +24,10 @@ It now works everywhere you're signed in to Claude, including the Claude iPhone 
 - "Add a Speech outline due Thursday." It goes to your **Inbox** for a one-tap check, unless you tell Claude "yes, save it" after it reads the details back to you.
 - "I finished the Anatomy lab report." Claude checks it off.
 - "What's in my Inbox?" / "Approve the AutoCAD one."
-- Snap a food photo and say "log this": it's kept in the Inbox until the calorie section is built (Phase 3).
+- **Food photos:** in the dashboard, Food → 📷 Photo → take a picture of your plate (or a Nutrition Facts label) → Save for Claude. Then tell Claude **"log my food photos."** Claude looks at each picture, estimates every food, shows you the list, and saves it after you say yes.
+- "I had 2 eggs, toast and a coffee with milk for breakfast." Claude checks the numbers against the dashboard's food database and logs it after you say yes.
+- "How much protein do I have left today?" / "What did I eat yesterday?"
+- "That burrito was a small, not a regular." Claude fixes it after you say yes.
 
 ## Fix things and get smart gym advice (Claude does the thinking, free with Pro)
 - "On my last back day I actually hit dumbbell row for 12 reps, not 10." Claude looks up the workout, tells you exactly what will change ("Dumbbell row: 60×10 → 60×12"), and fixes it after you say yes.

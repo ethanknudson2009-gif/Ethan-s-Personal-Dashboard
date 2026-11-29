@@ -70,13 +70,25 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 - Understands how people say meals: "2 scrambled eggs, 3 slices of bacon and a glass of OJ",
   "chick fil a sandwich and fries", "half an avocado on toast", typos like "stawberries".
 - Brand smarts: "fries" alone = French fries; after "Chick-fil-A" = their waffle fries.
-- *(More added as it's built: page, photo flow, barcode, connector tools.)*
+- **13,224 USDA foods** added (FoodData Central, public domain): search finds almost anything,
+  and anything the library doesn't know gets looked up there.
+- **Food page:** calorie ring (cal left), protein/carbs/fat bars, meals, a day picker,
+  a 2-week chart with the goal line, and "food coach" notes (protein behind, average vs goal, streak).
+- **Five ways to add:** search with an amount picker (cups, slices, grams, oz), say or type a
+  whole meal, a photo for Claude, scan a barcode, or type the numbers ("My foods").
+- **Photos → Claude:** the photo is saved privately; in Claude you say "log my food photos",
+  Claude sees the pictures through our connector, estimates, shows the list, saves after "yes".
+- **Fixing is easy:** tap a food → ×½ / ×2, change numbers, move meals, remove with Undo,
+  "same as yesterday's breakfast".
+- **Goals:** suggested from body weight + plan (lose/maintain/gain) and how often I train.
+- Roadblock: Open Food Facts (a free barcode database) is an outside service, so per our rules it
+  waits for my OK; until then a barcode is remembered after I enter it once.
 
 ## 6. Numbers worth a slide
 
-- 117+ commits (every one small and explained, the history is part of the project)
-- 1,800+ automated tests
-- 483 exercises · 1,000+ foods
+- 125+ commits (every one small and explained, the history is part of the project)
+- 5,300+ automated tests
+- 483 exercises · 1,000+ library foods + 13,224 USDA foods
 - $0 spent
 
 ## 7. What I'd do next

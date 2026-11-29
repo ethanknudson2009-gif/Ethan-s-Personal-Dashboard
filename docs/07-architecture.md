@@ -351,13 +351,19 @@ parse(text: string, ctx: { now: Date; timeZone: string; classes: ClassRef[]; hab
 | `list_due` | Open tasks/assignments in a date range, with Cushion labels; filter by class | read |
 | `add_task` | A task (title, due text, repeat, priority) | Inbox* |
 | `add_assignment` | An assignment (class, title, due text, estimate) | Inbox* |
-| `log_food` | Food items with calories/macros (Claude can estimate from a photo in the chat) | Inbox* |
+| `search_foods` / `estimate_meal` | Look foods up in our library + USDA list; read a meal sentence with our own parser | read |
+| `get_food_day` | A day's food by meal, totals and goals (with ids for fixing) | read |
+| `get_food_photos` / `dismiss_food_photo` | Meal photos taken in the app, sent to Claude as images | read / skip |
+| `log_food` | One or more foods with calories and macros (optionally from a photo) | after yes** |
+| `fix_food` | Change or remove a logged food | after yes** |
 | `log_workout` | Exercises, sets, reps, weights | Inbox* |
 | `log_expense` | Amount, category, description | Inbox* |
 | `add_note` | A note or journal entry | Inbox* |
 | `process_inbox` | Lists pending Inbox items; can **update a draft** (fill in missing fields) or **approve/dismiss** items, but only the ids the user named in the chat | read + write |
 | `import_syllabus` | Takes extracted assignments, exams, grade weights and late policy for a class; creates an Inbox **batch** | Inbox |
 | `list_files` / `get_file_text` | Lets Claude read text from PDFs uploaded to the dashboard (for syllabus import) | read |
+
+\*\* Food tools save nothing without `confirmed_by_user: true`; they answer with the exact list for Claude to show Ethan first (src/lib/mcp/food-tools.ts).
 
 \* Each write tool has `confirmed_by_user: boolean` (default `false`). Its description tells Claude to set it to `true` **only** when Ethan clearly confirmed the exact details in the conversation. When it's `false`, the item goes to the Inbox.
 - Dates in tool inputs go through **our parser** (`due_text`), just like the capture API, so behavior matches everywhere.
