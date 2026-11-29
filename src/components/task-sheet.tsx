@@ -24,6 +24,7 @@ import { changeLabel, readFix } from "@/lib/gym-fix";
 import { DEFAULT_SPLIT, readWorkout, setsSummary, type GymExercise } from "@/lib/gym-speech";
 import { checkInHabitByNameAction } from "@/app/(app)/life/actions";
 import { logSpokenFoodAction, readMealAction, type ReadResult } from "@/app/(app)/food/actions";
+import { shortServing } from "@/lib/food/portion";
 import { dollars } from "@/lib/money/summary";
 import { parse, type CaptureDraft } from "@/lib/parser";
 import { parseMany, type ManyItem } from "@/lib/parser/multi";
@@ -438,7 +439,7 @@ function Sheet({
           : routed.type === "food"
               ? {
                   emoji: "🍽️",
-                  label: meal ? meal.items.map((i) => (i.food ? `${i.name} (${i.serving})` : i.name)).join(", ") : routed.title,
+                  label: meal ? meal.items.map((i) => (shortServing(i.serving) ? `${i.name} (${i.serving})` : i.name)).join(", ") : routed.title,
                   detail: meal
                     ? [`${meal.total.cal.toLocaleString()} cal`, `${Math.round(meal.total.protein)}g protein`, meal.unknown ? `${meal.unknown} without a number yet` : "", meal.meal ?? ""].filter(Boolean).join(" · ")
                     : [routed.calories !== null ? `${routed.calories} cal` : "", routed.proteinG !== null ? `${routed.proteinG}g protein` : ""].filter(Boolean).join(" · "),

@@ -16,6 +16,7 @@ import { suggestGoals, type FoodGoals } from "@/lib/food/goals";
 import { choice, fillUnknowns, myFoodToFood, searchEverything, type FoodChoice } from "@/lib/food/search";
 import { mealAt, readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/speech";
 import { scaleNumbers, scaleServing } from "@/lib/food/scale";
+import { withBrand } from "@/lib/food/portion";
 import { lookupBarcode } from "@/lib/food/off";
 
 type Fail = { ok: false; error: string };
@@ -283,7 +284,7 @@ export async function readMealAction(text: string): Promise<ReadResult> {
     meal: read.meal,
     total: read.total,
     unknown: read.unknown,
-    items: read.items.map((i) => ({ ...i, food: i.food ? choice(i.food, i.food.key.startsWith("usda:") ? "usda" : i.food.key.startsWith("mine:") ? "mine" : "library") : null })),
+    items: read.items.map((i) => ({ ...i, name: i.food ? withBrand(i.name, i.food.brand) : i.name, food: i.food ? choice(i.food, i.food.key.startsWith("usda:") ? "usda" : i.food.key.startsWith("mine:") ? "mine" : "library") : null })),
   };
 }
 
@@ -386,7 +387,7 @@ export async function logSpokenFoodAction(input: z.input<typeof spokenSchema>): 
   const meal = read.meal ?? mealAt(hour + minute / 60);
   const useItems = read.items.some((i) => i.food);
   const items: NewFood[] = useItems
-    ? read.items.map((i) => ({ name: i.name, serving: i.serving, grams: i.grams, cal: i.cal, protein: i.protein, carbs: i.carbs, fat: i.fat, foodKey: i.food?.key ?? null }))
+    ? read.items.map((i) => ({ name: i.food ? withBrand(i.name, i.food.brand) : i.name, serving: i.serving, grams: i.grams, cal: i.cal, protein: i.protein, carbs: i.carbs, fat: i.fat, foodKey: i.food?.key ?? null }))
     : [{ name: p.data.fallback.name, cal: p.data.fallback.calories, protein: p.data.fallback.proteinG }];
   const r = await addFoodsAction({ meal, items, source: "voice" });
   if (!r.ok) return r;

@@ -19,7 +19,7 @@ import {
 } from "@/app/(app)/food/actions";
 import type { FoodChoice } from "@/lib/food/search";
 import type { Meal } from "@/lib/food/speech";
-import { macrosAt, portionLabel, portionOptions } from "@/lib/food/portion";
+import { macrosAt, portionLabel, portionOptions, withBrand } from "@/lib/food/portion";
 import { createClient } from "@/lib/supabase/browser";
 import { cx, inputClass } from "@/components/ui";
 import { useTaskSheet } from "@/components/task-sheet";
@@ -293,7 +293,7 @@ function AmountPicker({ food, pending, onBack, onAdd, backLabel = "← Back to r
         type="button"
         disabled={pending || qty <= 0}
         onClick={() =>
-          onAdd({ name: food.name, serving: portionLabel(food, option, qty), grams: m.grams, cal: m.cal, protein: m.protein, carbs: m.carbs, fat: m.fat, foodKey: food.key })
+          onAdd({ name: withBrand(food.name, food.brand), serving: portionLabel(food, option, qty), grams: m.grams, cal: m.cal, protein: m.protein, carbs: m.carbs, fat: m.fat, foodKey: food.key })
         }
         className="mt-4 w-full rounded-xl py-3 text-sm font-semibold text-black disabled:opacity-40"
         style={{ backgroundColor: FOOD_COLOR }}

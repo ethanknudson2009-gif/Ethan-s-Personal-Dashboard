@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { macrosAt, portionLabel, portionOptions } from "./portion";
+import { macrosAt, portionLabel, portionOptions, shortServing, withBrand } from "./portion";
 import { FOODS } from "./library";
 
 const rice = { serving: "1 cup", grams: 158, cal: 205, protein: 4.3, carbs: 44.5, fat: 0.4, units: { cup: 158, bowl: 300 }, kind: "grain" };
@@ -21,6 +21,14 @@ describe("amount picker", () => {
 
   it("macros scale by weight", () => {
     expect(macrosAt(rice, 316)).toEqual({ grams: 316, cal: 410, protein: 8.6, carbs: 89, fat: 0.8 });
+  });
+
+  it("names keep the restaurant", () => {
+    expect(withBrand("Burrito Bowl", "Chipotle")).toBe("Chipotle Burrito Bowl");
+    expect(withBrand("Chick-fil-A Chicken Sandwich", "Chick-fil-A")).toBe("Chick-fil-A Chicken Sandwich");
+    expect(withBrand("Big Mac", null)).toBe("Big Mac");
+    expect(shortServing("1 medium")).toBe("1 medium");
+    expect(shortServing("Burrito Bowl (chicken, white rice, black beans)")).toBeNull();
   });
 
   it("every library food has sensible options", () => {

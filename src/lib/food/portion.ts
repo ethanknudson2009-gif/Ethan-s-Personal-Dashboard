@@ -36,3 +36,15 @@ export function macrosAt(f: Portionable, grams: number) {
   const k = f.grams > 0 ? grams / f.grams : 0;
   return { grams: r1(grams), cal: Math.round(f.cal * k), protein: r1(f.protein * k), carbs: r1(f.carbs * k), fat: r1(f.fat * k) };
 }
+
+/** "Burrito Bowl" from Chipotle → "Chipotle Burrito Bowl", so your log says where it's from. */
+export function withBrand(name: string, brand: string | null | undefined): string {
+  if (!brand) return name;
+  const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return plain(name).includes(plain(brand)) ? name : `${brand} ${name}`;
+}
+
+/** A short serving to show next to a name; long ones ("Burrito Bowl (chicken, rice, …)") are left out. */
+export function shortServing(serving: string | null | undefined): string | null {
+  return serving && serving.length <= 18 ? serving : null;
+}
