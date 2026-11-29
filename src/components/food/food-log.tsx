@@ -17,10 +17,10 @@ import type { Meal } from "@/lib/food/speech";
 import { addDays } from "@/lib/time";
 import { cx, inputClass } from "@/components/ui";
 import { useTaskSheet } from "@/components/task-sheet";
-import { FoodAddSheet, type QuickFood } from "./food-add-sheet";
+import { FoodAddSheet, type QuickFood, type Tab } from "./food-add-sheet";
 import { FOOD_COLOR, MEAL_EMOJI, MEAL_LABEL, MEAL_ORDER } from "./food-colors";
 
-type Opened = { meal: Meal; tab: "search" | "say" | "photo" | "custom" } | null;
+type Opened = { meal: Meal; tab: Tab } | null;
 
 export function FoodLog({
   date,

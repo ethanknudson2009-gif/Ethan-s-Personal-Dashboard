@@ -13,7 +13,7 @@ import { loadSettings } from "@/lib/profile";
 import { toLocalDate, zonedParts } from "@/lib/time";
 import { ENTRY_COLUMNS, toEntry, type FoodEntry } from "@/lib/food/day";
 import { suggestGoals, type FoodGoals } from "@/lib/food/goals";
-import { choice, fillUnknowns, searchEverything, type FoodChoice } from "@/lib/food/search";
+import { choice, fillUnknowns, myFoodToFood, searchEverything, type FoodChoice } from "@/lib/food/search";
 import { mealAt, readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/speech";
 import { scaleNumbers, scaleServing } from "@/lib/food/scale";
 
@@ -392,4 +392,12 @@ export async function logSpokenFoodAction(input: z.input<typeof spokenSchema>): 
   const cal = items.reduce((n, i) => n + (i.cal ?? 0), 0);
   const what = items.length === 1 ? items[0].name : `${items.length} foods`;
   return { ok: true, ids: r.ids, summary: `${what}${cal ? ` · ${cal.toLocaleString()} cal` : ""}` };
+}
+
+/** A barcode you scanned before: the food you saved with it (or null if it's new). */
+export async function findBarcodeAction(code: string): Promise<FoodChoice | null> {
+  if (!/^\d{6,14}$/.test(code)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("my_foods").select("id, name, aliases, serving, grams, calories, protein_g, carbs_g, fat_g, brand").eq("barcode", code).maybeSingle();
+  return data ? choice(myFoodToFood(data), "mine") : null;
 }

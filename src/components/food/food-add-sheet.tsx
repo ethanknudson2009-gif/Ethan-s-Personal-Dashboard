@@ -1,14 +1,15 @@
 "use client";
 
 /**
- * Adding food, four ways: search (your foods, our library, USDA), say or
- * type a whole meal, snap a photo for Claude, or type the numbers yourself.
+ * Adding food, five ways: search (your foods, our library, USDA), say or
+ * type a whole meal, snap a photo for Claude, scan a barcode, or type the numbers.
  * Every way shows what will be saved before it's saved.
  */
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   addFoodsAction,
   deleteFoodsAction,
+  findBarcodeAction,
   readMealAction,
   saveMyFoodAction,
   savePhotoAction,
@@ -23,14 +24,16 @@ import { createClient } from "@/lib/supabase/browser";
 import { cx, inputClass } from "@/components/ui";
 import { useTaskSheet } from "@/components/task-sheet";
 import { FOOD_COLOR, MEAL_LABEL, MEAL_ORDER } from "./food-colors";
+import { BarcodeScanner } from "./barcode-scanner";
 
 export type QuickFood = NewFood & { name: string; count: number };
 
-type Tab = "search" | "say" | "photo" | "custom";
+export type Tab = "search" | "say" | "photo" | "barcode" | "custom";
 const TABS: { id: Tab; label: string }[] = [
   { id: "search", label: "Search" },
   { id: "say", label: "Say it" },
   { id: "photo", label: "Photo" },
+  { id: "barcode", label: "Barcode" },
   { id: "custom", label: "Custom" },
 ];
 
@@ -55,7 +58,7 @@ export function FoodAddSheet({
   const [pending, startTransition] = useTransition();
 
   /** Saves, closes, and offers Undo. */
-  function save(items: NewFood[], source: "library" | "manual" | "voice", what: string) {
+  function save(items: NewFood[], source: "library" | "manual" | "voice" | "barcode", what: string) {
     startTransition(async () => {
       const r = await addFoodsAction({ date, meal, items, source });
       if (!r.ok) return sheet.toast(r.error);
@@ -102,7 +105,7 @@ export function FoodAddSheet({
           ))}
         </div>
 
-        <div className="mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-raised p-1" role="tablist">
+        <div className="mt-3 grid grid-cols-5 gap-1 rounded-2xl bg-raised p-1" role="tablist">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -110,7 +113,7 @@ export function FoodAddSheet({
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={cx("rounded-xl py-1.5 text-xs font-semibold", tab === t.id ? "bg-surface text-ink shadow-card" : "text-muted")}
+              className={cx("rounded-xl py-1.5 text-[11px] font-semibold", tab === t.id ? "bg-surface text-ink shadow-card" : "text-muted")}
             >
               {t.label}
             </button>
@@ -121,6 +124,7 @@ export function FoodAddSheet({
           {tab === "search" && <SearchTab recent={recent} pending={pending} onAdd={(item) => save([item], "library", item.name)} />}
           {tab === "say" && <SayTab pending={pending} onMeal={setMeal} onAdd={(items) => save(items, "voice", items.length === 1 ? items[0].name : `${items.length} foods`)} />}
           {tab === "photo" && <PhotoTab date={date} meal={meal} onDone={onClose} />}
+          {tab === "barcode" && <BarcodeTab pending={pending} onAdd={(item) => save([item], "barcode", item.name)} />}
           {tab === "custom" && <CustomTab pending={pending} onAdd={(item) => save([item], "manual", item.name)} />}
         </div>
       </div>
@@ -535,12 +539,61 @@ function PhotoTab({ date, meal, onDone }: { date: string; meal: Meal; onDone: ()
   );
 }
 
+// ── Barcode ────────────────────────────────────────────────────────────────
+
+function BarcodeTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFood) => void }) {
+  const [typed, setTyped] = useState("");
+  const [code, setCode] = useState<string | null>(null);
+  const [found, setFound] = useState<FoodChoice | null | undefined>(undefined);
+  const [looking, startLooking] = useTransition();
+
+  function look(c: string) {
+    setCode(c);
+    startLooking(async () => setFound(await findBarcodeAction(c)));
+  }
+
+  if (code && found) return <AmountPicker food={found} pending={pending} onBack={() => { setCode(null); setFound(undefined); }} onAdd={onAdd} />;
+  if (code && found === null && !looking)
+    return (
+      <div className="fade-in">
+        <button type="button" onClick={() => { setCode(null); setFound(undefined); }} className="text-xs text-muted hover:text-ink">
+          ← Scan another
+        </button>
+        <p className="mt-2 text-sm">
+          New barcode <span className="font-mono text-muted">{code}</span>. Add it once:
+        </p>
+        <CustomTab pending={pending} onAdd={onAdd} barcode={code} />
+      </div>
+    );
+
+  return (
+    <div>
+      {looking ? <p className="py-16 text-center text-sm text-muted">Looking up {code}…</p> : <BarcodeScanner onCode={look} />}
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const c = typed.replace(/\D/g, "");
+          if (c.length >= 6) look(c);
+        }}
+      >
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} inputMode="numeric" placeholder="Or type the numbers" aria-label="Barcode number" className={cx(inputClass, "min-w-0 flex-1")} />
+        <button type="submit" className="rounded-xl bg-raised px-4 text-sm font-semibold">
+          Find
+        </button>
+      </form>
+    </div>
+  );
+}
+
 // ── Custom ─────────────────────────────────────────────────────────────────
 
-function CustomTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFood) => void }) {
+function CustomTab({ pending, onAdd, barcode }: { pending: boolean; onAdd: (item: NewFood) => void; barcode?: string }) {
   const sheet = useTaskSheet();
   const [f, setF] = useState({ name: "", serving: "1 serving", cal: "", protein: "", carbs: "", fat: "" });
-  const [keep, setKeep] = useState(false);
+  const [keepPick, setKeep] = useState(false);
+  // A barcode food is always saved, so the next scan finds it.
+  const keep = keepPick || Boolean(barcode);
   const n = (s: string) => (s.trim() === "" ? null : Math.max(0, Number(s.replace(",", ".")) || 0));
   const cal = n(f.cal);
   const ok = f.name.trim() && cal !== null;
@@ -553,7 +606,7 @@ function CustomTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFood
         if (!ok) return;
         const item = { name: f.name.trim(), serving: f.serving.trim() || null, cal: Math.round(cal!), protein: n(f.protein), carbs: n(f.carbs), fat: n(f.fat) };
         if (keep) {
-          const r = await saveMyFoodAction({ name: item.name, serving: item.serving ?? "1 serving", grams: null, calories: item.cal, protein: item.protein ?? 0, carbs: item.carbs ?? 0, fat: item.fat ?? 0 });
+          const r = await saveMyFoodAction({ name: item.name, serving: item.serving ?? "1 serving", grams: null, calories: item.cal, protein: item.protein ?? 0, carbs: item.carbs ?? 0, fat: item.fat ?? 0, barcode: barcode ?? null });
           if (!r.ok) return sheet.toast(r.error);
           onAdd({ ...item, foodKey: `mine:${r.id}` });
         } else onAdd(item);
@@ -569,10 +622,14 @@ function CustomTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFood
         <input value={f.carbs} onChange={set("carbs")} placeholder="Carbs g" aria-label="Carb grams" inputMode="decimal" className={inputClass} />
         <input value={f.fat} onChange={set("fat")} placeholder="Fat g" aria-label="Fat grams" inputMode="decimal" className={inputClass} />
       </div>
+      {barcode ? (
+        <p className="mt-3 text-xs text-muted">Copy the numbers from the Nutrition Facts label. Next time you scan {barcode}, it fills in by itself.</p>
+      ) : (
       <label className="mt-3 flex items-center gap-2 text-sm text-muted">
         <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-4 w-4 accent-[#ffb547]" />
         Save to my foods (find it in search next time, or say its name)
       </label>
+      )}
       <button type="submit" disabled={pending || !ok} className="mt-3 w-full rounded-xl py-3 text-sm font-semibold text-black disabled:opacity-40" style={{ backgroundColor: FOOD_COLOR }}>
         Add{cal !== null ? ` ${Math.round(cal)} cal` : ""}
       </button>
