@@ -11,7 +11,7 @@ import { foodWords, searchFoods } from "./match";
 import { priced, type ReadMeal } from "./speech";
 import { usdaToFood, type UsdaRow } from "./usda";
 
-export type Origin = "mine" | "library" | "usda";
+export type Origin = "mine" | "library" | "usda" | "off";
 
 /** A food small enough to send to the phone: no alias lists. */
 export type FoodChoice = Omit<Food, "aliases" | "brandNames"> & { origin: Origin };

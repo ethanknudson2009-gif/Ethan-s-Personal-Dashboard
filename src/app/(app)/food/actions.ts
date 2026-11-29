@@ -16,6 +16,7 @@ import { suggestGoals, type FoodGoals } from "@/lib/food/goals";
 import { choice, fillUnknowns, myFoodToFood, searchEverything, type FoodChoice } from "@/lib/food/search";
 import { mealAt, readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/speech";
 import { scaleNumbers, scaleServing } from "@/lib/food/scale";
+import { lookupBarcode } from "@/lib/food/off";
 
 type Fail = { ok: false; error: string };
 type Ok<T = object> = { ok: true } & T;
@@ -394,10 +395,16 @@ export async function logSpokenFoodAction(input: z.input<typeof spokenSchema>): 
   return { ok: true, ids: r.ids, summary: `${what}${cal ? ` · ${cal.toLocaleString()} cal` : ""}` };
 }
 
-/** A barcode you scanned before: the food you saved with it (or null if it's new). */
-export async function findBarcodeAction(code: string): Promise<FoodChoice | null> {
-  if (!/^\d{6,14}$/.test(code)) return null;
+/**
+ * A barcode: the food you saved with it first (your numbers win), else
+ * Open Food Facts. `name` is the product's name even when it has no
+ * calories listed, so the "add it once" form can start with it.
+ */
+export async function findBarcodeAction(code: string): Promise<{ food: FoodChoice | null; name: string | null }> {
+  if (!/^\d{6,14}$/.test(code)) return { food: null, name: null };
   const supabase = await createClient();
   const { data } = await supabase.from("my_foods").select("id, name, aliases, serving, grams, calories, protein_g, carbs_g, fat_g, brand").eq("barcode", code).maybeSingle();
-  return data ? choice(myFoodToFood(data), "mine") : null;
+  if (data) return { food: choice(myFoodToFood(data), "mine"), name: data.name };
+  const off = await lookupBarcode(code);
+  return { food: off.food ? choice(off.food, "off") : null, name: off.name };
 }

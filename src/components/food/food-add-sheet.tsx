@@ -25,6 +25,7 @@ import { cx, inputClass } from "@/components/ui";
 import { useTaskSheet } from "@/components/task-sheet";
 import { FOOD_COLOR, MEAL_LABEL, MEAL_ORDER } from "./food-colors";
 import { BarcodeScanner } from "./barcode-scanner";
+import { OFF_CREDIT } from "@/lib/food/off";
 
 export type QuickFood = NewFood & { name: string; count: number };
 
@@ -37,7 +38,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "custom", label: "Custom" },
 ];
 
-const ORIGIN: Record<FoodChoice["origin"], string> = { mine: "Mine", library: "", usda: "USDA" };
+const ORIGIN: Record<FoodChoice["origin"], string> = { mine: "Mine", library: "", usda: "USDA", off: "OFF" };
 
 export function FoodAddSheet({
   date,
@@ -248,7 +249,7 @@ function AmountPicker({ food, pending, onBack, onAdd }: { food: FoodChoice; pend
       <p className="mt-2 font-display text-lg leading-snug font-semibold">{food.name}</p>
       <p className="text-xs text-muted">
         {food.brand ? `${food.brand} · ` : ""}1 serving = {food.serving}
-        {food.origin === "usda" ? " · USDA" : ""}
+        {food.origin === "usda" ? " · USDA" : food.origin === "off" ? " · Open Food Facts" : ""}
       </p>
 
       <div className="mt-4 flex items-center gap-2">
@@ -544,27 +545,50 @@ function PhotoTab({ date, meal, onDone }: { date: string; meal: Meal; onDone: ()
 function BarcodeTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFood) => void }) {
   const [typed, setTyped] = useState("");
   const [code, setCode] = useState<string | null>(null);
-  const [found, setFound] = useState<FoodChoice | null | undefined>(undefined);
+  const [found, setFound] = useState<{ food: FoodChoice | null; name: string | null } | undefined>(undefined);
+  const [byHand, setByHand] = useState(false);
   const [looking, startLooking] = useTransition();
 
   function look(c: string) {
     setCode(c);
+    setByHand(false);
     startLooking(async () => setFound(await findBarcodeAction(c)));
   }
+  const reset = () => {
+    setCode(null);
+    setFound(undefined);
+    setByHand(false);
+  };
 
-  if (code && found) return <AmountPicker food={found} pending={pending} onBack={() => { setCode(null); setFound(undefined); }} onAdd={onAdd} />;
-  if (code && found === null && !looking)
+  if (code && found?.food && !byHand)
+    return (
+      <div>
+        <AmountPicker food={found.food} pending={pending} onBack={reset} onAdd={onAdd} />
+        <button type="button" onClick={() => setByHand(true)} className="mt-3 w-full text-center text-xs text-muted hover:text-ink">
+          Numbers don&apos;t match the label? Type them in instead
+        </button>
+      </div>
+    );
+  if (code && found && !looking) {
+    const f = found.food;
     return (
       <div className="fade-in">
-        <button type="button" onClick={() => { setCode(null); setFound(undefined); }} className="text-xs text-muted hover:text-ink">
+        <button type="button" onClick={reset} className="text-xs text-muted hover:text-ink">
           ← Scan another
         </button>
         <p className="mt-2 text-sm">
-          New barcode <span className="font-mono text-muted">{code}</span>. Add it once:
+          {found.name ? <>Found “{found.name}” but not its numbers.</> : <>New barcode <span className="font-mono text-muted">{code}</span>.</>} Add it once from the
+          label:
         </p>
-        <CustomTab pending={pending} onAdd={onAdd} barcode={code} />
+        <CustomTab
+          pending={pending}
+          onAdd={onAdd}
+          barcode={code}
+          prefill={f ? { name: f.name, serving: f.serving, cal: f.cal, protein: f.protein, carbs: f.carbs, fat: f.fat, brand: f.brand } : { name: found.name ?? "" }}
+        />
       </div>
     );
+  }
 
   return (
     <div>
@@ -582,15 +606,26 @@ function BarcodeTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFoo
           Find
         </button>
       </form>
+      <p className="mt-3 text-[11px] text-faint">{OFF_CREDIT} (openfoodfacts.org, a free open database). Foods you save with a barcode are used first.</p>
     </div>
   );
 }
 
 // ── Custom ─────────────────────────────────────────────────────────────────
 
-function CustomTab({ pending, onAdd, barcode }: { pending: boolean; onAdd: (item: NewFood) => void; barcode?: string }) {
+type Prefill = { name: string; serving?: string; cal?: number; protein?: number; carbs?: number; fat?: number; brand?: string | null };
+
+function CustomTab({ pending, onAdd, barcode, prefill }: { pending: boolean; onAdd: (item: NewFood) => void; barcode?: string; prefill?: Prefill }) {
   const sheet = useTaskSheet();
-  const [f, setF] = useState({ name: "", serving: "1 serving", cal: "", protein: "", carbs: "", fat: "" });
+  const s = (v: number | undefined) => (v === undefined ? "" : String(v));
+  const [f, setF] = useState({
+    name: prefill?.name ?? "",
+    serving: prefill?.serving ?? "1 serving",
+    cal: s(prefill?.cal),
+    protein: s(prefill?.protein),
+    carbs: s(prefill?.carbs),
+    fat: s(prefill?.fat),
+  });
   const [keepPick, setKeep] = useState(false);
   // A barcode food is always saved, so the next scan finds it.
   const keep = keepPick || Boolean(barcode);
@@ -606,7 +641,7 @@ function CustomTab({ pending, onAdd, barcode }: { pending: boolean; onAdd: (item
         if (!ok) return;
         const item = { name: f.name.trim(), serving: f.serving.trim() || null, cal: Math.round(cal!), protein: n(f.protein), carbs: n(f.carbs), fat: n(f.fat) };
         if (keep) {
-          const r = await saveMyFoodAction({ name: item.name, serving: item.serving ?? "1 serving", grams: null, calories: item.cal, protein: item.protein ?? 0, carbs: item.carbs ?? 0, fat: item.fat ?? 0, barcode: barcode ?? null });
+          const r = await saveMyFoodAction({ name: item.name, serving: item.serving ?? "1 serving", grams: null, calories: item.cal, protein: item.protein ?? 0, carbs: item.carbs ?? 0, fat: item.fat ?? 0, barcode: barcode ?? null, brand: prefill?.brand ?? null });
           if (!r.ok) return sheet.toast(r.error);
           onAdd({ ...item, foodKey: `mine:${r.id}` });
         } else onAdd(item);

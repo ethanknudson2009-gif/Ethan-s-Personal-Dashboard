@@ -6,6 +6,7 @@ import { loadFoodDay, loadFoodTrend } from "@/lib/food/day";
 import { foodTips } from "@/lib/food/coach";
 import { mealAt, type Meal } from "@/lib/food/speech";
 import { USDA_CREDIT } from "@/lib/food/usda";
+import { OFF_CREDIT } from "@/lib/food/off";
 import { PageHeader } from "@/components/ui";
 import { FoodSummary } from "@/components/food/food-summary";
 import { FoodLog } from "@/components/food/food-log";
@@ -123,7 +124,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
       <FoodTrend days={trend} goal={day.goals.calories} selected={date} />
 
       <p className="px-1 text-center text-[11px] leading-relaxed text-faint">
-        Calories are estimates and can be off by 20–30%, especially for restaurant food and photos. {USDA_CREDIT} (public domain).
+        Calories are estimates and can be off by 20–30%, especially for restaurant food and photos. {USDA_CREDIT} (public domain). {OFF_CREDIT}.
       </p>
     </div>
   );

@@ -81,8 +81,8 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 - **Fixing is easy:** tap a food → ×½ / ×2, change numbers, move meals, remove with Undo,
   "same as yesterday's breakfast".
 - **Goals:** suggested from body weight + plan (lose/maintain/gain) and how often I train.
-- Roadblock: Open Food Facts (a free barcode database) is an outside service, so per our rules it
-  waits for my OK; until then a barcode is remembered after I enter it once.
+- Barcodes: scan with the camera → Open Food Facts (a free open database of packaged foods).
+  Our rule is to ask before adding any outside service, so it waited for my OK first.
 
 ## 6. Numbers worth a slide
 
