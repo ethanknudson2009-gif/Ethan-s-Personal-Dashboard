@@ -9,10 +9,12 @@ import {
   copyFoodsAction,
   deleteFoodsAction,
   restoreFoodsAction,
+  saveMyFoodAction,
   scaleFoodAction,
   updateFoodAction,
 } from "@/app/(app)/food/actions";
 import type { FoodEntry } from "@/lib/food/day";
+import { combineMeal } from "@/lib/food/combine";
 import type { Meal } from "@/lib/food/speech";
 import { addDays } from "@/lib/time";
 import { cx, inputClass } from "@/components/ui";
@@ -136,12 +138,64 @@ function MealSection({
             <EntryRow key={`${e.id}:${e.cal}:${e.protein}:${e.name}`} entry={e} open={editing === e.id} onToggle={() => onEdit(editing === e.id ? null : e.id)} />
           ))}
         </ul>
-      ) : (
+      ) : null}
+
+      {entries.length >= 2 && <SaveAsOne entries={entries} />}
+
+      {entries.length === 0 && (
         <button type="button" onClick={copyYesterday} disabled={pending} className="mt-2 text-xs text-faint hover:text-ink">
           {pending ? "Copying…" : `Same as yesterday's ${MEAL_LABEL[meal].toLowerCase()}?`}
         </button>
       )}
     </section>
+  );
+}
+
+/** Saves the whole meal as one of your foods, so next time it's one tap in search. */
+function SaveAsOne({ entries }: { entries: FoodEntry[] }) {
+  const sheet = useTaskSheet();
+  const [pending, startTransition] = useTransition();
+  const combined = combineMeal(entries);
+  const [name, setName] = useState<string | null>(null);
+
+  if (!combined) return null;
+  if (name === null)
+    return (
+      <button type="button" onClick={() => setName(combined.name)} className="mt-2 text-xs text-faint hover:text-ink">
+        ⭐ Save this meal as one food
+      </button>
+    );
+
+  return (
+    <form
+      className="fade-in mt-2 flex items-center gap-2"
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        const finalName = name.trim() || combined.name;
+        startTransition(async () => {
+          const r = await saveMyFoodAction({ ...combined, name: finalName });
+          if (!r.ok) return sheet.toast(r.error);
+          setName(null);
+          sheet.toast(`Saved “${finalName}” to your foods ✓`);
+        });
+      }}
+    >
+      <input
+        autoFocus
+        value={name}
+        onChange={(ev) => setName(ev.target.value)}
+        maxLength={120}
+        aria-label="Name for this meal"
+        className={cx(inputClass, "min-w-0 flex-1 py-1.5 text-sm")}
+      />
+      <span className="shrink-0 text-xs text-muted tabular-nums">{combined.calories} cal</span>
+      <button type="submit" disabled={pending} className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-black" style={{ backgroundColor: FOOD_COLOR }}>
+        {pending ? "…" : "Save"}
+      </button>
+      <button type="button" onClick={() => setName(null)} aria-label="Cancel" className="shrink-0 rounded-full px-1.5 text-muted hover:text-ink">
+        ✕
+      </button>
+    </form>
   );
 }
 
