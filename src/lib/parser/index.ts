@@ -14,6 +14,8 @@ import { SpanTracker } from "./spans";
 import { notePoints, organizeNotes, stripLeadIn } from "./notes";
 import { editDistance, normalizeSpoken, tolerance } from "./spoken";
 import { EXERCISE_LIBRARY, plain } from "../exercise-library";
+import { mentionsFood } from "../food/speech";
+import { brandsIn, foodWords, longestFoodAt } from "../food/match";
 
 /**
  * Sports and cardio from the exercise library ("yoga", "pickleball",
@@ -322,6 +324,44 @@ export function findHabit(low: string, habits: string[]): string | null {
   return fits.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
+/** Days, times and "due": a meal said out loud doesn't have them, a to-do does. */
+const WHEN_WORDS =
+  /\b(?:due|tomorrow|tonight|today|tmrw|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thurs?|fri|sat|sun|next|weekend|week|month|morning|afternoon|evening|noon|midnight|o'?clock|[ap]\.?m\.?)\b|\b(?:at|by|before|after|until)\s+\d/;
+const AMOUNT_WORDS =
+  /\b(?:\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|half|couple|few|some|small|medium|large|big|regular|extra large|xl|grande|venti|tall|double|triple|slices?|cups?|bowls?|plates?|pieces?|oz|ounces?|grams?|g|scoops?|cans?|bottles?|glass(?:es)?)\b/;
+
+/**
+ * A meal said without "ate" or "had": "2 big macs and a large fries from
+ * mcdonalds", "a turkey sandwich and chips". Only when it names real foods
+ * from the food library, with an amount or a restaurant, and nothing that
+ * makes it a to-do (a day or time, school or work words).
+ */
+export function looksLikeMeal(low: string): boolean {
+  // "Jersey Mike's" is a restaurant, not Mike from work.
+  const noShops = low.replace(/\bjersey mike'?s\b/g, " ");
+  if (WHEN_WORDS.test(low) || SCHOOL_WORDS.test(low) || WORK_HINTS.test(noShops) || ERRAND_WORDS.test(low)) return false;
+  const words = foodWords(low);
+  const brand = brandsIn(words)[0] ?? null;
+  // "oatmeal with blueberries": a food on both sides of "with" is a meal even without an amount.
+  const [left, right] = low.split(/\bwith\b/);
+  const foodWithFood = right !== undefined && namesFood(foodWords(left), null) && namesFood(foodWords(right), null);
+  if (!AMOUNT_WORDS.test(low) && !brand && !foodWithFood) return false;
+  return foodWithFood || namesFood(words, brand);
+}
+
+/** "for the party", "grocery run", "shopping list": getting food for later, so a to-do. */
+const ERRAND_WORDS = /\b(?:for|run|store|grocery|groceries|list|recipe|party|potluck|pickup|delivery)\b/;
+
+/** Some word starts an exact food name ("egg", "big mac"; with a restaurant, its menu: "footlong" at Subway). */
+function namesFood(words: string[], brand: string | null): boolean {
+  if (mentionsFood(words.join(" "))) return true;
+  for (let i = 0; i < words.length; i++) {
+    const hit = longestFoodAt(words, i, brand);
+    if (hit?.exact && (hit.used > 1 || words[i].length >= 3)) return true;
+  }
+  return false;
+}
+
 function detectType(low: string, ctx: ParseContext): CaptureType | null {
   // Money in or out ("got paid $400" is income; "spent $12" is spending).
   if ((INCOME_WORDS.test(low) || EXPENSE_VERBS.test(low)) && /\$\s?\d|\d\s*(?:dollars|bucks)\b/.test(low)) return "expense";
@@ -341,7 +381,7 @@ function detectType(low: string, ctx: ParseContext): CaptureType | null {
   // "pick up mom and grab lunch", "go to the gym at 6": a plan, so a task.
   const plan = TASK_VERB_START.test(low) && !/\d+\s*x\s*\d+|\bsets?\s+of\b/.test(low);
   // "lunch with mom on sunday", "coffee with Jake": plans, not food you ate.
-  const mealPlan = /\b(?:breakfast|brunch|lunch|dinner|coffee)\s+(?:with|at)\b|\b(?:during|at|before|after|over|by) (?:breakfast|brunch|lunch|dinner)\b|\b(?:meet|meeting|go over|talk to)\b/.test(low) && !/\b(?:ate|had|calories|cals?|kcal|protein)\b/.test(low);
+  const mealPlan = /\b(?:breakfast|brunch|lunch|dinner|coffee)\s+(?:with|at)\b(?! (?:creamer|cream|milk|oat milk|almond milk|sugar|honey|syrup|butter|cheese|bacon|eggs?|toast|fruit|berries)\b)|\b(?:during|at|before|after|over|by) (?:breakfast|brunch|lunch|dinner)\b|\b(?:meet|meeting|go over|talk to)\b/.test(low) && !/\b(?:ate|had|calories|cals?|kcal|protein)\b/.test(low);
   // "costco run", "run DU", "run credit": errands and work, not exercise.
   const notExercise =
     /\b(?:costco|grocery|groceries|target|walmart|food|store|coffee|starbucks|supply|errand|bank|dump|taco|mcdonald'?s|gas) run\b|\b(?:run|ran)\s+(?:du|lp|aus|credit|numbers|the numbers|errands?|a report|the report|the file|the loan|scenarios?|a scenario|it by)\b/.test(low) ||
@@ -351,6 +391,7 @@ function detectType(low: string, ctx: ParseContext): CaptureType | null {
   const gymPlan = /\b(?:gym|workout|leg day|arm day|chest day|back day|push day|pull day)\b/.test(low) && !/\d|\b(?:did|went|worked out|lifted|hit|benched|squatted|ran|finished|done)\b/.test(low) && /\b(?:after|before|later|tonight|tomorrow|today|this|next|at|around|go|going|gonna|need|have to|want)\b/.test(low);
   const exerciseWithNumbers = /\d/.test(low) && EXERCISE_SAID.test(low.replace(/-/g, " "));
   if (!plan && !notExercise && !gymPlan && (WORKOUT_WORDS.test(low) || sportDone(low) || exerciseWithNumbers || /\b\d{1,2} by \d{1,3}\b/.test(low) && EXERCISE_SAID.test(low))) return "workout";
+  if (!plan && !mealPlan && looksLikeMeal(low)) return "food";
   if (/\$\s?\d/.test(low)) return "expense";
   if (SCHOOL_WORDS.test(low) && !/^(?:call|text|email|e-mail|message|ask|tell|meet|remind)\b/.test(low)) return "homework";
   return null; // decided later (a class match makes it homework, otherwise task)
