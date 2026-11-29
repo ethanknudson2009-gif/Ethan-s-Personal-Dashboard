@@ -10,8 +10,10 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
-import { toLocalDate } from "@/lib/time";
-import { dayFromWords, loadFoodDay } from "@/lib/food/day";
+import { addDays, toLocalDate } from "@/lib/time";
+import { ENTRY_COLUMNS, dayFromWords, loadFoodDay, loadFoodTrend, loadGoals, toEntry } from "@/lib/food/day";
+import { usualFoods } from "@/lib/food/usual";
+import { weekReport } from "@/lib/food/week";
 import { fillUnknowns, searchEverything } from "@/lib/food/search";
 import { MEALS, mealAt, readMeal, type Meal } from "@/lib/food/speech";
 import { zonedParts } from "@/lib/time";
@@ -89,6 +91,28 @@ export function registerFoodTools(
         .map((m) => `${m}:\n${day.meals[m].map((e) => `  • ${e.name}${e.serving ? `, ${e.serving}` : ""}: ${fmt(e.cal)} cal, ${fmt(e.protein, "g")} P [id ${e.id}]`).join("\n")}`)
         .join("\n");
       return text(`${head}\n${body}`);
+    },
+  );
+
+  server.registerTool(
+    "get_food_week",
+    {
+      title: "Ethan's food check-in (last week or more)",
+      description:
+        "Calories and protein for each of the last 7 days (or up to 28), averages on logged days vs his goals, how many days were on goal, his logging streak, and the foods he eats most. Use it for a weekly check-in: say what's going well and one or two simple, specific things to try. Not medical advice; be encouraging.",
+      inputSchema: { days: z.number().int().min(7).max(28).optional().describe("How many days to look back (default 7)") },
+    },
+    async ({ days = 7 }) => {
+      const tz = await timeZone();
+      const today = toLocalDate(new Date(), tz);
+      const from = addDays(today, -days);
+      const [trend, settings, { data: rows }] = await Promise.all([
+        loadFoodTrend(db, today, days + 1, userId),
+        loadGoals(db, userId),
+        db.from("food_entries").select(ENTRY_COLUMNS).eq("user_id", userId).gte("on_date", from).limit(1000),
+      ]);
+      const top = usualFoods((rows ?? []).map((r) => toEntry(r, tz)), 6).all;
+      return text(weekReport({ days: trend, today, goals: settings.goals, top }));
     },
   );
 

@@ -26,6 +26,7 @@ It now works everywhere you're signed in to Claude, including the Claude iPhone 
 - "What's in my Inbox?" / "Approve the AutoCAD one."
 - **Food photos:** in the dashboard, Food → 📷 Photo → take a picture of your plate (or a Nutrition Facts label) → Save for Claude. Then tell Claude **"log my food photos."** Claude looks at each picture, estimates every food, shows you the list, and saves it after you say yes.
 - "I had 2 eggs, toast and a coffee with milk for breakfast." Claude checks the numbers against the dashboard's food database and logs it after you say yes.
+- "How did I eat this week?" Claude looks at your last 7 days (averages, days on goal, protein, streak) and gives you a short check-in.
 - "How much protein do I have left today?" / "What did I eat yesterday?"
 - "That burrito was a small, not a regular." Claude fixes it after you say yes.
 

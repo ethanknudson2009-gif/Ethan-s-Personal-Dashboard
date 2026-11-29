@@ -353,6 +353,7 @@ parse(text: string, ctx: { now: Date; timeZone: string; classes: ClassRef[]; hab
 | `add_assignment` | An assignment (class, title, due text, estimate) | Inbox* |
 | `search_foods` / `estimate_meal` | Look foods up in our library + USDA list; read a meal sentence with our own parser | read |
 | `get_food_day` | A day's food by meal, totals and goals (with ids for fixing) | read |
+| `get_food_week` | Weekly check-in: each day, averages vs goals, days on goal, streak, foods eaten most | read |
 | `get_food_photos` / `dismiss_food_photo` | Meal photos taken in the app, sent to Claude as images | read / skip |
 | `log_food` | One or more foods with calories and macros (optionally from a photo) | after yes** |
 | `fix_food` | Change or remove a logged food | after yes** |
