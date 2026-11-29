@@ -26,8 +26,9 @@ import { useTaskSheet } from "@/components/task-sheet";
 import { FOOD_COLOR, MEAL_LABEL, MEAL_ORDER } from "./food-colors";
 import { BarcodeScanner } from "./barcode-scanner";
 import { OFF_CREDIT } from "@/lib/food/off";
+import { suggestionsFor, type UsualFood, type UsualFoods } from "@/lib/food/usual";
 
-export type QuickFood = NewFood & { name: string; count: number };
+export type QuickFood = UsualFood;
 
 export type Tab = "search" | "say" | "photo" | "barcode" | "custom";
 const TABS: { id: Tab; label: string }[] = [
@@ -43,13 +44,13 @@ const ORIGIN: Record<FoodChoice["origin"], string> = { mine: "Mine", library: ""
 export function FoodAddSheet({
   date,
   meal: startMeal,
-  recent,
+  usual,
   startTab = "search",
   onClose,
 }: {
   date: string;
   meal: Meal;
-  recent: QuickFood[];
+  usual: UsualFoods;
   startTab?: Tab;
   onClose: () => void;
 }) {
@@ -122,7 +123,7 @@ export function FoodAddSheet({
         </div>
 
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {tab === "search" && <SearchTab recent={recent} pending={pending} onAdd={(item) => save([item], "library", item.name)} />}
+          {tab === "search" && <SearchTab meal={meal} recent={suggestionsFor(usual, meal)} pending={pending} onAdd={(item) => save([item], "library", item.name)} />}
           {tab === "say" && <SayTab pending={pending} onMeal={setMeal} onAdd={(items) => save(items, "voice", items.length === 1 ? items[0].name : `${items.length} foods`)} />}
           {tab === "photo" && <PhotoTab date={date} meal={meal} onDone={onClose} />}
           {tab === "barcode" && <BarcodeTab pending={pending} onAdd={(item) => save([item], "barcode", item.name)} />}
@@ -135,7 +136,7 @@ export function FoodAddSheet({
 
 // ── Search ──────────────────────────────────────────────────────────────────
 
-function SearchTab({ recent, pending, onAdd }: { recent: QuickFood[]; pending: boolean; onAdd: (item: NewFood) => void }) {
+function SearchTab({ meal, recent, pending, onAdd }: { meal: Meal; recent: QuickFood[]; pending: boolean; onAdd: (item: NewFood) => void }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<FoodChoice[]>([]);
   const [searching, setSearching] = useState(false);
@@ -174,7 +175,7 @@ function SearchTab({ recent, pending, onAdd }: { recent: QuickFood[]; pending: b
       {short ? (
         recent.length > 0 ? (
           <>
-            <p className="mt-4 mb-1.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase">You eat these a lot</p>
+            <p className="mt-4 mb-1.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase">Your usual {MEAL_LABEL[meal].toLowerCase()}</p>
             <ul className="flex flex-col gap-1">
               {recent.map((f) => (
                 <li key={f.name}>

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { loadSettings } from "@/lib/profile";
 import { addDays, toLocalDate, zonedParts } from "@/lib/time";
-import { loadFoodDay, loadFoodTrend } from "@/lib/food/day";
+import { ENTRY_COLUMNS, loadFoodDay, loadFoodTrend, toEntry } from "@/lib/food/day";
+import { usualFoods } from "@/lib/food/usual";
 import { foodTips } from "@/lib/food/coach";
 import { mealAt, type Meal } from "@/lib/food/speech";
 import { USDA_CREDIT } from "@/lib/food/usda";
@@ -12,7 +13,6 @@ import { FoodSummary } from "@/components/food/food-summary";
 import { FoodLog } from "@/components/food/food-log";
 import { FoodTrend } from "@/components/food/food-trend";
 import { FoodPhotos, type WaitingPhoto } from "@/components/food/food-photos";
-import type { QuickFood } from "@/components/food/food-add-sheet";
 
 const TONE = { good: "#15a690", info: "var(--color-muted)", nudge: "#c98420" };
 
@@ -23,8 +23,8 @@ function dayLabel(date: string, today: string) {
 }
 
 /**
- * Food: today's calories and macros, what you ate by meal, and four ways to
- * add more (search 14,000+ foods, say it, a photo for Claude, or custom).
+ * Food: today's calories and macros, what you ate by meal, and five ways to
+ * add more (search 14,000+ foods, say it, a photo for Claude, a barcode, or custom).
  */
 export default async function FoodPage({ searchParams }: PageProps<"/food">) {
   const params = await searchParams;
@@ -42,7 +42,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
     supabase.from("food_photos").select("id, storage_path, meal, note, on_date").eq("status", "waiting").order("created_at", { ascending: false }).limit(12),
     supabase
       .from("food_entries")
-      .select("name, serving, grams, calories, protein_g, carbs_g, fat_g, food_key")
+      .select(ENTRY_COLUMNS)
       .gte("on_date", addDays(today, -30))
       .order("created_at", { ascending: false })
       .limit(400),
@@ -59,26 +59,8 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
     date: p.on_date,
   }));
 
-  // Your usual foods: the same name logged most often in the last month (latest version of it).
-  const counts = new Map<string, QuickFood>();
-  for (const r of recentRows ?? []) {
-    const k = r.name.toLowerCase();
-    const had = counts.get(k);
-    if (had) had.count++;
-    else
-      counts.set(k, {
-        name: r.name,
-        serving: r.serving,
-        grams: r.grams === null ? null : Number(r.grams),
-        cal: r.calories,
-        protein: r.protein_g === null ? null : Number(r.protein_g),
-        carbs: r.carbs_g === null ? null : Number(r.carbs_g),
-        fat: r.fat_g === null ? null : Number(r.fat_g),
-        foodKey: r.food_key,
-        count: 1,
-      });
-  }
-  const recent = [...counts.values()].filter((f) => f.cal !== null).sort((a, b) => b.count - a.count).slice(0, 8);
+  // Your usual foods over the last month, overall and per meal.
+  const usual = usualFoods((recentRows ?? []).map((r) => toEntry(r, timeZone)));
 
   const { hour, minute } = zonedParts(now, timeZone);
   const tips = foodTips({ totals: day.totals, goals: day.goals, isToday, hour, trend, missing: day.missing });
@@ -106,7 +88,7 @@ export default async function FoodPage({ searchParams }: PageProps<"/food">) {
 
       <FoodPhotos photos={photos} />
 
-      <FoodLog date={date} meals={day.meals} recent={recent} suggestedMeal={suggestedMeal} />
+      <FoodLog date={date} meals={day.meals} usual={usual} suggestedMeal={suggestedMeal} />
 
       {tips.length > 0 && (
         <section className="rounded-3xl border border-line bg-surface/85 p-4 shadow-card">

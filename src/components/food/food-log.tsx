@@ -17,7 +17,8 @@ import type { Meal } from "@/lib/food/speech";
 import { addDays } from "@/lib/time";
 import { cx, inputClass } from "@/components/ui";
 import { useTaskSheet } from "@/components/task-sheet";
-import { FoodAddSheet, type QuickFood, type Tab } from "./food-add-sheet";
+import { FoodAddSheet, type Tab } from "./food-add-sheet";
+import type { UsualFoods } from "@/lib/food/usual";
 import { FOOD_COLOR, MEAL_EMOJI, MEAL_LABEL, MEAL_ORDER } from "./food-colors";
 
 type Opened = { meal: Meal; tab: Tab } | null;
@@ -25,12 +26,12 @@ type Opened = { meal: Meal; tab: Tab } | null;
 export function FoodLog({
   date,
   meals,
-  recent,
+  usual,
   suggestedMeal,
 }: {
   date: string;
   meals: Record<Meal, FoodEntry[]>;
-  recent: QuickFood[];
+  usual: UsualFoods;
   suggestedMeal: Meal;
 }) {
   const [open, setOpen] = useState<Opened>(null);
@@ -73,7 +74,7 @@ export function FoodLog({
         />
       ))}
 
-      {open && <FoodAddSheet date={date} meal={open.meal} startTab={open.tab} recent={recent} onClose={() => setOpen(null)} />}
+      {open && <FoodAddSheet date={date} meal={open.meal} startTab={open.tab} usual={usual} onClose={() => setOpen(null)} />}
     </>
   );
 }
