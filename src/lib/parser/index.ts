@@ -339,7 +339,9 @@ const AMOUNT_WORDS =
 export function looksLikeMeal(low: string): boolean {
   // "Jersey Mike's" is a restaurant, not Mike from work.
   const noShops = low.replace(/\bjersey mike'?s\b/g, " ");
-  if (WHEN_WORDS.test(low) || SCHOOL_WORDS.test(low) || WORK_HINTS.test(noShops) || ERRAND_WORDS.test(low)) return false;
+  // KFC's "Original Recipe" is a food, not a recipe to look up.
+  const noMenuNames = low.replace(/\boriginal recipe\b/g, " ");
+  if (WHEN_WORDS.test(low) || SCHOOL_WORDS.test(low) || WORK_HINTS.test(noShops) || ERRAND_WORDS.test(noMenuNames)) return false;
   const words = foodWords(low);
   const brand = brandsIn(words)[0] ?? null;
   // "oatmeal with blueberries": a food on both sides of "with" is a meal even without an amount.

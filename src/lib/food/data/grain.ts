@@ -88,5 +88,5 @@ Stuffing | dressing, thanksgiving stuffing, stove top stuffing | 1/2 cup | 100 |
 Croutons | | 1/4 cup | 7 | 31 0.8 4.4 1.2 | cup=28 handful=10
 Flour | all purpose flour | 1/4 cup | 31 | 114 3.2 23.8 0.3 | cup=125 tbsp=7.8
 Breadcrumbs | panko | 1/4 cup | 27 | 107 3.6 19.5 1.4
-Tortilla chips | chips, corn chips, tostitos, chips and salsa chips | 1 oz | 28 | 140 2 18 7 | chip=2.8 handful=28 basket=100 bag=56
+Tortilla chips | corn chips, tostitos, chips and salsa, chips and salsa chips | 1 oz | 28 | 140 2 18 7 | chip=2.8 handful=28 basket=100 bag=56
 `;

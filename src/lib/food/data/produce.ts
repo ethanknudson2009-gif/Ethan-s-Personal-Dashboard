@@ -63,6 +63,7 @@ Corn | sweet corn, corn kernels | 1/2 cup | 82 | 66 2.5 15 1 | cup=164
 Corn on the cob | corn cob, ear of corn | 1 ear | 103 | 90 3.2 19 1.4 | ear=103
 Peas | green peas | 1/2 cup | 80 | 67 4.3 12.5 0.3 | cup=160
 Mixed vegetables | mixed veggies, frozen vegetables, vegetables, veggies, stir fry vegetables, steamed vegetables | 1 cup | 182 | 118 5.2 23.8 0.3
+Fajita veggies | fajita vegetables, fajita veggie, grilled peppers and onions, peppers and onions | 1/2 cup | 70 | 25 1 5 0.5 | cup=140
 Cauliflower | | 1 cup | 107 | 27 2.1 5.3 0.3
 Cauliflower rice | riced cauliflower | 1 cup | 107 | 25 2 5 0
 Brussels sprouts | brussel sprouts | 1 cup | 88 | 38 3 8 0.3
@@ -86,6 +87,6 @@ Sauerkraut | | 1/2 cup | 71 | 13 0.6 3 0.1
 Kimchi | | 1/2 cup | 75 | 11 0.8 1.8 0.4
 Salsa | pico de gallo, pico | 2 tbsp | 32 | 10 0.5 2 0 | cup=260 tbsp=16
 Olives | olive, black olives, green olives, kalamata olives | 5 olives | 20 | 25 0.2 1.3 2.2 | olive=4 tbsp=8
-Side salad | garden salad, small salad, green salad | 1 salad (no dressing) | 150 | 30 2 6 0.3
+Side salad | salad, garden salad, small salad, green salad | 1 salad (no dressing) | 150 | 30 2 6 0.3
 Caesar salad | | 1 salad | 200 | 360 9 15 30
 `;

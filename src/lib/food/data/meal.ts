@@ -52,7 +52,7 @@ Beef stew | stew | 1 cup | 250 | 280 18 22 13
 Broccoli cheddar soup | | 1 cup | 250 | 300 10 18 21 | bowl=350
 Ramen bowl | ramen, tonkotsu ramen, restaurant ramen | 1 bowl | 650 | 700 30 80 28
 Pho | pho bowl | 1 bowl | 700 | 450 30 60 10
-Chicken and rice | chicken rice | 1 plate | 350 | 500 40 55 12
+Chicken and rice | | 1 plate | 350 | 500 40 55 12
 Meal prep chicken rice broccoli | meal prep, chicken rice and broccoli | 1 container | 400 | 450 45 50 7
 Steak and potatoes | | 1 plate | 450 | 800 50 50 42
 Pot pie | chicken pot pie | 1 pie | 280 | 650 20 55 38

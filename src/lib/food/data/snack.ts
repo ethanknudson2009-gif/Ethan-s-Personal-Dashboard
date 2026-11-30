@@ -1,7 +1,7 @@
 // Chips, bars, candy, desserts and baked goods.
 // Name | aliases | serving | grams | cal protein carbs fat | units
 export const SNACK = `
-Potato chips | chips bag, lays, lays chips, bag of chips, ruffles, kettle chips, sun chips, sunchips, classic chips | 1 oz bag | 28 | 160 2 15 10 | chip=2 handful=28 bag=28 big_bag=227 family_bag=283
+Potato chips | chips, chips bag, lays, lays chips, bag of chips, ruffles, kettle chips, sun chips, sunchips, classic chips | 1 oz bag | 28 | 160 2 15 10 | chip=2 handful=28 bag=28 big_bag=227 family_bag=283
 Doritos | nacho cheese doritos, cool ranch doritos | 1 oz (11 chips) | 28 | 150 2 18 8 | chip=2.5 bag=28 big_bag=262
 Cheetos | flamin hot cheetos, hot cheetos, takis, fritos | 1 oz | 28 | 160 2 15 10 | bag=28 big_bag=241 handful=28
 Pringles | | 1 oz (15 crisps) | 28 | 150 1 15 9 | crisp=1.9 can=158 small_can=67

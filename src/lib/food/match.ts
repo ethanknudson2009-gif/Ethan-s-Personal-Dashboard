@@ -27,8 +27,8 @@ export function stem(w: string): string {
   return w;
 }
 
-/** Text → its words, lowercase, singular, no punctuation ("Chick-fil-A's" → ["chick", "fil", "a"]). */
-export function foodWords(text: string): string[] {
+/** Text → its words as said (lowercase, no punctuation, plurals kept): "Eggs & toast" → ["eggs", "and", "toast"]. */
+export function plainWords(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/&/g, " and ")
@@ -36,8 +36,12 @@ export function foodWords(text: string): string[] {
     .replace(/[^a-z0-9.%]+/g, " ")
     .replace(/(?<!\d)\.|\.(?!\d)/g, " ")
     .split(" ")
-    .filter(Boolean)
-    .map(stem);
+    .filter(Boolean);
+}
+
+/** Text → its words, lowercase, singular, no punctuation ("Chick-fil-A's" → ["chick", "fil", "a"]). Same positions as plainWords. */
+export function foodWords(text: string): string[] {
+  return plainWords(text).map(stem);
 }
 
 export function normalizeFood(text: string): string {

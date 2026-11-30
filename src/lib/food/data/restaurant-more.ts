@@ -16,7 +16,7 @@ Tacos | chipotle tacos | 3 crispy chicken tacos with salsa and cheese | 340 | 56
 Chicken | chipotle chicken | 4 oz | 113 | 180 32 0 7
 Steak | chipotle steak | 4 oz | 113 | 150 21 1 6
 White Rice | chipotle rice, cilantro lime rice | 4 oz | 113 | 210 4 40 4
-Black Beans | chipotle black beans | 4 oz | 113 | 130 8 22 1.5
+Black Beans | chipotle black beans, beans | 4 oz | 113 | 130 8 22 1.5
 Guacamole | chipotle guac | 4 oz side | 113 | 230 2 8 22
 Queso | chipotle queso | 2 oz | 57 | 120 5 4 9 | side=113
 Chips | chipotle chips | 1 bag | 113 | 540 7 73 25 | small=57

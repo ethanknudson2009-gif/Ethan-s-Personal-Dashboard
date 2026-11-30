@@ -1,7 +1,7 @@
 // Beans, lentils, nuts, seeds and nut butters.
 // Name | aliases | serving | grams | cal protein carbs fat | units
 export const LEGUME = `
-Black beans | black bean | 1/2 cup | 86 | 114 7.6 20.4 0.5 | cup=172 can=250
+Black beans | black bean, beans | 1/2 cup | 86 | 114 7.6 20.4 0.5 | cup=172 can=250
 Pinto beans | pinto bean | 1/2 cup | 86 | 122 7.7 22.4 0.6 | cup=172
 Refried beans | refried bean | 1/2 cup | 121 | 110 6 19 1.5 | cup=242 side=120
 Kidney beans | red beans | 1/2 cup | 89 | 112 7.7 20.2 0.4 | cup=177

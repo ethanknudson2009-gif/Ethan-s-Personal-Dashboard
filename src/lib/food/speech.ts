@@ -21,7 +21,7 @@
  * "about 600 calories" said for the whole meal wins over the estimate.
  */
 import { macrosFor, type Food } from "./library";
-import { brandsIn, foodWords, longestFoodAt, normalizeFood, stem, BRANDS } from "./match";
+import { brandsIn, foodWords, longestFoodAt, normalizeFood, plainWords, stem, BRANDS } from "./match";
 
 export type Meal = "breakfast" | "lunch" | "dinner" | "snack";
 export const MEALS: Meal[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -240,6 +240,51 @@ export function mealAt(hour: number): Meal {
 
 // ── Reading a sentence ──────────────────────────────────────────────────────
 
+/** A serving that counts the thing itself (egg "1 large", "1 pancake"), not a measure ("1 cup", "1 slice"). */
+const COUNT_SERVING =
+  /^1 (?!(?:cups?|oz|ounces?|g|grams?|tbsp|tsp|bowls?|plates?|orders?|servings?|containers?|bags?|cans?|bottles?|glass|scoops?|handfuls?|packets?|packs?|packages?|slices?|pieces?|sticks?|bars?|box|pints?|fl|lbs?|ml)\b)/i;
+
+/**
+ * "eggs" or "pancakes" with no number means a couple, not one: the word was
+ * said plural, the food's name is singular, and one serving is one of them.
+ */
+function saidPlural(food: Food, saidRaw: string | undefined): boolean {
+  if (!saidRaw || !COUNT_SERVING.test(food.serving)) return false;
+  // The name is singular ("Egg", "Cookie", "Kiwi"), or the serving counts that word ("Tacos": "1 taco").
+  const nameLast = plainWords(food.name).pop() ?? "";
+  const counted = plainWords(food.serving.replace(/\(.*\)/, "")).pop() ?? "";
+  return pluralOf(saidRaw, nameLast) || pluralOf(saidRaw, counted);
+}
+
+/** "eggs" of "egg", "peaches" of "peach", "cookies" of "cookie", "berries" of "berry". */
+function pluralOf(said: string, one: string): boolean {
+  if (!one || said === one) return false;
+  return said === `${one}s` || said === `${one}es` || (one.endsWith("y") && said === `${one.slice(0, -1)}ies`);
+}
+
+/** "a big mac meal": the burger plus that restaurant's fries and a drink. */
+const DEAL_WORDS = new Set(["meal", "combo"]);
+const FRIES = /\bfr(?:y|ies)\b|\btots\b|\bonion rings\b/i;
+const DRINKS = /\b(?:coke|soda|pop|pepsi|sprite|dr pepper|lemonade|tea|shake|drink|water|juice|coffee|frappuccino|latte|milk|baja blast|slush|smoothie)\b/i;
+const isDrink = (it: FoodItem) => it.food?.kind === "drink" || DRINKS.test(it.name);
+
+function sideAt(brand: string, word: string, size: string): FoodItem | null {
+  // The restaurant's own sized item first ("large fries"), then the plain one in that size.
+  const sized = longestFoodAt([size, word], 0, brand);
+  if (sized && sized.used === 2 && sized.food.brand === brand) {
+    return priced({ said: `${size} ${word}`, food: sized.food, name: sized.food.name, qty: 1, unit: null, size: null, exact: true });
+  }
+  const hit = longestFoodAt([word], 0, brand);
+  if (!hit) return null;
+  // "French fries medium" is already medium; otherwise ask for the size.
+  const asked = hit.food.name.toLowerCase().includes(size) ? null : size;
+  return priced({ said: `${size} ${word}`, food: hit.food, name: hit.food.name, qty: 1, unit: null, size: asked, exact: true });
+}
+
+/** Dishes that "with" can list the insides of ("a burrito bowl with chicken, rice, beans and cheese"). */
+const LISTED_DISH = /\b(?:bowl|salad)\b/i;
+const NOT_INGREDIENT = /\b(?:bowl|salad|burrito|sandwich|burger|pizza|wrap|taco|meal|combo)\b/i;
+
 export function readMeal(said: string): ReadMeal {
   let text = prepareNumbers(said);
 
@@ -256,6 +301,7 @@ export function readMeal(said: string): ReadMeal {
   });
 
   const words = foodWords(text);
+  const raw = plainWords(text);
   // One restaurant named anywhere in the sentence ("a chicken bowl from chipotle") counts from the start.
   const named = brandsIn(words);
   let brand: string | null = new Set(named).size === 1 ? named[0] : null;
@@ -269,10 +315,20 @@ export function readMeal(said: string): ReadMeal {
   let start = 0;
   let unknown: string[] = [];
   let chunkHasFood = false;
+  /** The word that started this part of the sentence ("with" in "a shake with 2 scoops"). */
+  let joinedBy: string | null = null;
+  /** "a big mac meal": add fries and a drink after this item. */
+  let deal: { item: FoodItem; brand: string; size: string } | null = null;
+  /** "a burrito bowl with …": the bowl, in case the list after it is its insides. */
+  let dish: FoodItem | null = null;
 
   const flushUnknown = () => {
     // An amount said after the food ("chicken breast 6 oz", "rice 2 cups") belongs to it.
     const last = items[items.length - 1];
+    // Also after "with" when only an amount follows ("a protein shake with 2 scoops").
+    if (!unknown.length && !chunkHasFood && joinedBy === "with" && last?.food && unit && qty !== null) {
+      items[items.length - 1] = priced({ ...last, qty, unit, size: size ?? last.size }, true);
+    }
     if (!unknown.length && chunkHasFood && last?.food && (qty !== null || unit)) {
       items[items.length - 1] = priced({ ...last, qty: qty ?? 1, unit: unit ?? last.unit, size: size ?? last.size }, qty !== null);
     }
@@ -309,15 +365,32 @@ export function readMeal(said: string): ReadMeal {
     if (hit && !(hit.used === 1 && (FILLER.has(w) || SEPARATORS.has(w) || MEAL_WORDS[w] || asNumber(w) !== null))) {
       // Words that weren't a food before this one in the same chunk are dropped ("homemade burrito").
       unknown = [];
-      const said = words.slice(start, i + hit.used).join(" ");
-      items.push(priced({ said, food: hit.food, name: hit.food.name, qty: qty ?? 1, unit, size, exact: hit.exact }, qty !== null));
+      let used = hit.used;
+      // "a chobani yogurt", "dominos pepperoni pizza", "celsius energy drink": a plain
+      // food word that's already in this food's name is the same food, not a second one.
+      const next = longestFoodAt(words, i + used, brand);
+      if (next?.exact) {
+        const have = new Set(foodWords(hit.food.name));
+        if (words.slice(i + used, i + used + next.used).every((x) => have.has(x))) used += next.used;
+      }
+      const plural = qty === null && unit === null && saidPlural(hit.food, raw[i + hit.used - 1]);
+      const said = words.slice(start, i + used).join(" ");
+      let item = priced({ said, food: hit.food, name: hit.food.name, qty: qty ?? (plural ? 2 : 1), unit, size, exact: hit.exact }, qty !== null || plural);
+      // "a big mac meal" / "a spicy chicken sandwich combo".
+      if (hit.food.brand && DEAL_WORDS.has(raw[i + used] ?? "") && !deal) {
+        const dealSize = size && !hit.food.units[size] ? size : "medium";
+        if (size && !hit.food.units[size]) item = priced({ ...item, size: null }, qty !== null);
+        deal = { item, brand: hit.food.brand, size: dealSize };
+        used += 1;
+      }
+      items.push(item);
       // A restaurant item sets the menu for what comes after ("chick fil a sandwich and fries").
       if (hit.food.brand) brand = hit.food.brand;
       chunkHasFood = true;
       qty = null;
       unit = null;
       size = null;
-      i += hit.used - 1;
+      i += used - 1;
       start = i + 1;
       continue;
     }
@@ -334,7 +407,10 @@ export function readMeal(said: string): ReadMeal {
       continue;
     }
     if (SEPARATORS.has(w)) {
+      const last = items[items.length - 1];
+      if (w === "with" && chunkHasFood && !dish && last && LISTED_DISH.test(last.name)) dish = last;
       flushUnknown();
+      joinedBy = w;
       start = i + 1;
       continue;
     }
@@ -375,6 +451,32 @@ export function readMeal(said: string): ReadMeal {
     unknown.push(w);
   }
   flushUnknown();
+
+  // "a burrito bowl with chicken, rice, beans and cheese": 3+ foods listed after the
+  // bowl are what's in it, so the bowl itself isn't counted a second time.
+  if (dish) {
+    const at = items.indexOf(dish);
+    let insides = 0;
+    for (let j = at + 1; j < items.length && !isDrink(items[j]) && !NOT_INGREDIENT.test(items[j].name); j++) if (items[j].food) insides++;
+    if (insides >= 3) items.splice(at, 1);
+  }
+
+  // "a big mac meal": that restaurant's fries and a drink, unless they were said too.
+  if (deal) {
+    const at = items.indexOf(deal.item);
+    const after = items.slice(at + 1);
+    const sides: FoodItem[] = [];
+    if (!after.some((it) => FRIES.test(it.name))) {
+      const fries = sideAt(deal.brand, "fry", deal.size);
+      if (fries) sides.push(fries);
+    }
+    if (!after.some(isDrink)) {
+      const drink = sideAt(deal.brand, "coke", deal.size);
+      if (drink) sides.push(drink);
+    }
+    // Right after the burger, unless more was said after it (then at the end).
+    items.splice(at + 1 === items.length ? at + 1 : items.length, 0, ...sides);
+  }
 
   // A total said out loud: share it out over the items by their estimates.
   if (saidCalories !== null && items.length) {
