@@ -84,6 +84,7 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 - Barcodes: scan with the camera → Open Food Facts (a free open database of packaged foods).
   Our rule is to ask before adding any outside service, so it waited for my OK first.
 - Your usual foods per meal are one tap; a whole meal (your usual Chipotle order) can be saved as one food. Ask Claude "how did I eat this week?" for a check-in.
+- **Food camera:** snap a photo and the phone itself names the food (a free open-source AI model, OpenAI CLIP, running right in the browser: no account, photo never uploaded). Barcodes check their last digit and read twice before trusting a scan.
 
 ## 6. Numbers worth a slide
 
