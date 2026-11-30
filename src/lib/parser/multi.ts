@@ -65,6 +65,8 @@ const INTRO_WORDS = /\b(?:things?|stuff|list|to[ -]?dos?|tasks?|errands|reminder
 const SHOPPING = /^(?:buy|get|grab|pick up|order|go get)\b/;
 
 const DATE_PREP = /^(?:on|at|by|in|for|before|after|until|from|due|around)\b/;
+/** Gym sets said in a list: "bench 3x10 at 135", "3 sets of 10 squats". */
+const GYM_SET = /\d+\s*x\s*\d+|\bsets?\s+of\b|\b\d+\s*(?:reps|sets)\b/;
 
 function findCuts(low: string): Cut[] {
   const cuts: Cut[] = [];
@@ -116,6 +118,8 @@ function findCuts(low: string): Cut[] {
     const verb = new RegExp(`^(?:${VERBS})\\b\\s*`).exec(rest);
     if (!prev || NOT_BEFORE_VERB.has(prev) || /[,.;:!?]$/.test(m[1])) continue;
     if (verb && NOT_AFTER_VERB.test(rest.slice(verb[0].length))) continue;
+    // "return the library book tomorrow": "book" is only a to-do when something gets booked.
+    if (/^book\b/.test(rest) && !/^book\s+(?:a|an|the|my|our|his|her|their|it|that|this|tickets?|flights?|appointments?|appts?|rooms?|hotels?|tables?|reservations?|time|tix|seats?)\b/.test(rest)) continue;
     // "tennis practice tomorrow", "go to soccer practice at 5": the word is a noun here.
     if (/^practice\b/.test(rest) && /^(?:$|(?:today|tonight|tomorrow|after|before|at|on|from|until|till|this|next|every|is|was|got|ends|starts)\b)/.test(rest.slice(8).trim())) continue;
     add(at, at + m[2].length, "verb");
@@ -169,6 +173,16 @@ const ANNOUNCED = /^(?:(?:and|okay|ok|so|then|also)\s+)*(?:i\s+(?:also\s+)?(?:ne
 
 type Built = { text: string; viaComma: boolean };
 
+/** A piece that is clearly not part of a workout: money, school, a meal, or a to-do. */
+function otherThanGym(text: string, ctx: ParseContext): boolean {
+  const s = clean(text);
+  if (!s || GYM_SET.test(s)) return false;
+  const d = parse(text, ctx);
+  if (d.type === "expense") return Boolean(d.amount);
+  if (d.type === "homework" || d.type === "food") return true;
+  return d.type === "task" && ((VERB_START.test(s) && !POINTS_BACK.test(s)) || Boolean(d.when));
+}
+
 /** Splits a long message into the texts of separate items (one item → one entry). */
 export function splitItems(rawText: string, ctx: ParseContext): { items: string[]; intro: string | null } {
   const text = rawText.trim();
@@ -177,9 +191,9 @@ export function splitItems(rawText: string, ctx: ParseContext): { items: string[
   const lowWhole = text.toLowerCase();
   // A whole workout ("bench 3x10 at 135 then incline…") or a journal entry stays one thing.
   const gymTalk = /\d+\s*x\s*\d+|\bsets?\s+of\b|\b(?:chest|back|leg|legs|arm|shoulder|push|pull)\s+day\b/.test(lowWhole);
-  if (whole.type === "workout" && gymTalk) return { items: [text], intro: null };
-
   const ps = pieces(text);
+  if (whole.type === "workout" && gymTalk && !ps.some((p) => otherThanGym(p.text, ctx))) return { items: [text], intro: null };
+
   const items: Built[] = [];
   let intro: string | null = null;
   let listMode = false;
@@ -195,8 +209,10 @@ export function splitItems(rawText: string, ctx: ParseContext): { items: string[
 
   /** Only warm-up words ("real quick", "okay so")? */
   const isFiller = (t: string) => stripLeadIn(`${t} zqx`, { context: false }).trim().toLowerCase() === "zqx";
-  /** Only a day ("next friday", "tomorrow"), carried onto the next piece. */
+  /** Only a day or place ("next friday", "primary"), carried onto the next piece. */
   let carry = "";
+  /** How the carried words were joined on ("and primary send mike…" is judged as an "and"). */
+  let carryCut: { kind: Kind; sep: string } | null = null;
   /** A skipped filler piece ("Okay") keeps the strength of the cut before it. */
   let carryKind: Kind | null = null;
 
@@ -209,13 +225,18 @@ export function splitItems(rawText: string, ctx: ParseContext): { items: string[
       if (RANK[carryKind] > RANK[p.kind]) p = { ...p, kind: carryKind };
       carryKind = null;
     }
+    // What this piece itself says (without carried context), for deciding what it is.
+    const own = p.text;
     if (carry) {
-      p = { ...p, text: `${carry} ${p.text.trim()}` };
+      const cut = carryCut && RANK[carryCut.kind] > RANK[p.kind] ? carryCut : null;
+      p = { ...p, text: `${carry} ${p.text.trim()}`, ...(cut ? { kind: cut.kind, sep: cut.sep } : {}) };
       carry = "";
+      carryCut = null;
     }
-    const s = clean(p.text);
+    const s = clean(own);
     if (i > 0 && i < ps.length - 1 && CONTEXT_ONLY.test(s.replace(/[:,.]$/, "")) && p.kind !== "hard") {
       carry = p.text.trim();
+      carryCut = { kind: p.kind, sep: p.sep };
       return;
     }
     const words = s.split(/\s+/).filter(Boolean).length;
@@ -255,7 +276,18 @@ export function splitItems(rawText: string, ctx: ParseContext): { items: string[
     }
     // "…then work from 6 to 9": a shift is its own thing.
     const shift = /^(?:(?:i have|i've got|i got|got)\s+)?(?:work|my shift|a shift|shift)\s+(?:from|at|until|till|\d)/.test(s);
-    const looksNew = verb || log || schoolOwn || dated || shift;
+    // A different kind of thing in a list: "essay due friday, bench 3x10 at 135, spent 12 on
+    // chipotle": a gym set, money or a meal after a to-do is its own item.
+    let otherKind = false;
+    const gymSet = GYM_SET.test(s);
+    if (!verb && !log && (!DETAIL_START.test(s) || gymSet)) {
+      const d = parse(p.text, ctx);
+      const before = parse(prev.text, ctx).type;
+      if (gymSet && d.type === "workout") otherKind = before !== "workout";
+      else if (d.type === "expense" && d.amount) otherKind = before !== "expense";
+      else if (d.type === "food" && (/,/.test(p.sep) || p.kind === "sentence") && !SHOPPING.test(prevStart)) otherKind = before !== "food";
+    }
+    const looksNew = verb || log || schoolOwn || dated || shift || otherKind;
     const shoppingMore = SHOPPING.test(prevStart) && !verb && !log && !dated && words <= 3 && !detail;
 
     let isNew: boolean;
@@ -274,7 +306,7 @@ export function splitItems(rawText: string, ctx: ParseContext): { items: string[
         // unless the second part has its own day or is something else entirely.
         isNew = /,/.test(p.sep)
           ? looksNew || (listMode && !detail && !shoppingMore && words >= 1)
-          : log || schoolOwn || (verb && (ANNOUNCED.test(p.text.trim()) || hasOwnDay(p.text, ctx)));
+          : log || schoolOwn || otherKind || (verb && (ANNOUNCED.test(p.text.trim()) || hasOwnDay(p.text, ctx)));
         break;
       default: // "verb": only when a to-do verb really starts a new thing ("choir practice" is a noun)
         isNew = verb && i > 0 && clean(ps[i - 1].text).split(/\s+/).filter(Boolean).length >= 2;
