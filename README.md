@@ -22,7 +22,7 @@ A personal "life dashboard" web app, built with Claude for a class assignment. I
 | **Gym** | A 4-day split, live workouts pre-filled from last time, 520 exercises in a muscle tree, a coach that reads every set, progress charts, and fixing a past workout by voice |
 | **Voice** | Say anything ("bench 185 for 8, no wait 6", "Mike wants the Garcia LE sent out before 3") and it's sorted into the right place, with a preview before saving |
 | **Life** | Habits with streaks and XP, food and calories, money (Cash App import), morning plan and evening shutdown |
-| **Food** | Calories and protein/carbs/fat by meal: search 14,000+ foods, say a meal, snap a photo for Claude, or scan a barcode. Food data from USDA FoodData Central (public domain). |
+| **Food** | Calories and protein/carbs/fat by meal: search 14,000+ foods, say a meal, snap a photo (the phone names the food with a free open-source model, OpenAI CLIP via Transformers.js), or scan a barcode. Food data from USDA FoodData Central (public domain). |
 
 Everything is checked by about 550 automated tests (`npx vitest run`), most of them real sentences the mic has to understand.
 

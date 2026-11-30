@@ -10,6 +10,7 @@ import {
   addFoodsAction,
   deleteFoodsAction,
   findBarcodeAction,
+  libraryFoodsAction,
   readMealAction,
   saveMyFoodAction,
   savePhotoAction,
@@ -60,7 +61,7 @@ export function FoodAddSheet({
   const [pending, startTransition] = useTransition();
 
   /** Saves, closes, and offers Undo. */
-  function save(items: NewFood[], source: "library" | "manual" | "voice" | "barcode", what: string) {
+  function save(items: NewFood[], source: "library" | "manual" | "voice" | "barcode" | "photo", what: string) {
     startTransition(async () => {
       const r = await addFoodsAction({ date, meal, items, source });
       if (!r.ok) return sheet.toast(r.error);
@@ -125,7 +126,16 @@ export function FoodAddSheet({
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {tab === "search" && <SearchTab meal={meal} recent={suggestionsFor(usual, meal)} pending={pending} onAdd={(item) => save([item], "library", item.name)} />}
           {tab === "say" && <SayTab pending={pending} onMeal={setMeal} onAdd={(items) => save(items, "voice", items.length === 1 ? items[0].name : `${items.length} foods`)} />}
-          {tab === "photo" && <PhotoTab date={date} meal={meal} onDone={onClose} />}
+          {tab === "photo" && (
+            <PhotoTab
+              date={date}
+              meal={meal}
+              pending={pending}
+              onSearch={() => setTab("search")}
+              onDone={onClose}
+              onAdd={(items) => save(items, "photo", items.length === 1 ? items[0].name : `${items.length} foods`)}
+            />
+          )}
           {tab === "barcode" && <BarcodeTab pending={pending} onAdd={(item) => save([item], "barcode", item.name)} />}
           {tab === "custom" && <CustomTab pending={pending} onAdd={(item) => save([item], "manual", item.name)} />}
         </div>
@@ -457,13 +467,13 @@ function SayTab({ pending, onMeal, onAdd }: { pending: boolean; onMeal: (m: Meal
 // ── Photo (Claude reads it through the connector) ───────────────────────────
 
 /** Makes the photo small (longest side 1280 px, JPEG) so it uploads fast and Claude can read it. */
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File, max = 1280): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(img.naturalWidth * k);
     canvas.height = Math.round(img.naturalHeight * k);
@@ -474,17 +484,89 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-function PhotoTab({ date, meal, onDone }: { date: string; meal: Meal; onDone: () => void }) {
+function PhotoTab({
+  date,
+  meal,
+  pending,
+  onAdd,
+  onSearch,
+  onDone,
+}: {
+  date: string;
+  meal: Meal;
+  pending: boolean;
+  onAdd: (items: NewFood[]) => void;
+  onSearch: () => void;
+  onDone: () => void;
+}) {
   const sheet = useTaskSheet();
-  const input = useRef<HTMLInputElement>(null);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [state, setState] = useState<PhotoState>({ phase: "idle" });
+  const [amounts, setAmounts] = useState<Record<string, number>>({});
+  const [forClaude, setForClaude] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const asked = useRef(0);
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
-  async function send() {
+  /** Reads the photo on the phone and looks up the foods it might be. */
+  async function look(f: File) {
+    const n = ++asked.current;
+    setAmounts({});
+    setState({ phase: "loading", percent: 0 });
+    try {
+      const { loadFoodVision } = await import("@/lib/food/vision");
+      const vision = await loadFoodVision((percent) => {
+        // Only while still waiting (a late progress tick must not hide an error or the results).
+        if (n === asked.current) setState((s) => (s.phase === "loading" ? { phase: "loading", percent } : s));
+      });
+      if (n !== asked.current) return;
+      setState({ phase: "reading" });
+      const small = await shrink(f, 448).catch(() => f);
+      const read = await vision.read(small);
+      const foods = await libraryFoodsAction(read.guesses.map((g) => g.key));
+      if (n !== asked.current) return;
+      const chance = new Map(read.guesses.map((g) => [g.key, g.chance]));
+      const guesses = foods.map((food) => ({ food, chance: chance.get(food.key) ?? 0 }));
+      setState({ phase: "done", guesses, notFood: read.notFood });
+      // The best guess starts ticked, so the usual case is photo → Add (untick it if it is wrong).
+      if (guesses[0] && !read.notFood) setAmounts({ [guesses[0].food.key]: 1 });
+    } catch (e) {
+      console.error("[food photo]", e);
+      if (n === asked.current) setState({ phase: "error" });
+    }
+  }
+
+  function pick(f: File | undefined) {
+    if (!f) return;
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+    setForClaude(false);
+    void look(f);
+  }
+
+  const picked = state.phase === "done" ? state.guesses.filter((g) => amounts[g.food.key]) : [];
+  const items: NewFood[] = picked.map(({ food }) => {
+    const k = amounts[food.key];
+    const m = macrosAt(food, food.grams * k);
+    return {
+      name: withBrand(food.name, food.brand),
+      serving: portionLabel(food, portionOptions(food)[0], k),
+      grams: m.grams,
+      cal: m.cal,
+      protein: m.protein,
+      carbs: m.carbs,
+      fat: m.fat,
+      foodKey: food.key,
+    };
+  });
+  const totalCal = items.reduce((s, it) => s + (it.cal ?? 0), 0);
+
+  async function sendToClaude() {
     if (!file) return;
     setBusy(true);
     try {
@@ -506,54 +588,187 @@ function PhotoTab({ date, meal, onDone }: { date: string; meal: Meal; onDone: ()
     }
   }
 
+  const fileInput = (ref: React.RefObject<HTMLInputElement | null>, capture: boolean, label: string) => (
+    <input
+      ref={ref}
+      type="file"
+      accept="image/*"
+      capture={capture ? "environment" : undefined}
+      className="hidden"
+      aria-label={label}
+      onChange={(e) => {
+        pick(e.target.files?.[0]);
+        e.target.value = "";
+      }}
+    />
+  );
+
   return (
     <div>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          setFile(f);
-          setPreview(URL.createObjectURL(f));
-        }}
-      />
-      {preview ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a local preview, not a hosted image
-        <img src={preview} alt="Your meal" className="max-h-64 w-full rounded-2xl object-cover" />
+      {fileInput(camera, true, "Take a photo")}
+      {fileInput(library, false, "Choose a photo")}
+      {!preview ? (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => camera.current?.click()} className="flex h-32 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-muted hover:text-ink">
+              <span className="text-3xl" aria-hidden="true">
+                📷
+              </span>
+              <span className="text-sm font-semibold">Take a photo</span>
+            </button>
+            <button type="button" onClick={() => library.current?.click()} className="flex h-32 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-muted hover:text-ink">
+              <span className="text-3xl" aria-hidden="true">
+                🖼️
+              </span>
+              <span className="text-sm font-semibold">Choose a photo</span>
+            </button>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-faint">
+            Your phone names the food itself with a free, open-source image model that runs on the phone (the photo isn&apos;t uploaded). You check it, set the amount and tap Add.
+          </p>
+        </>
       ) : (
-        <button type="button" onClick={() => input.current?.click()} className="flex h-40 w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-muted hover:text-ink">
-          <span className="text-3xl" aria-hidden="true">📷</span>
-          <span className="text-sm font-semibold">Take or pick a photo</span>
-          <span className="text-xs text-faint">Your plate, or a Nutrition Facts label</span>
-        </button>
+        <div className="flex gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local preview, not a hosted image */}
+          <img src={preview} alt="Your food" className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+          <div className="min-w-0 flex-1 text-sm">
+            {state.phase === "loading" && (
+              <>
+                <p className="font-semibold">Getting the food reader ready…</p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-raised">
+                  <div className="h-full rounded-full transition-[width]" style={{ width: `${state.percent}%`, backgroundColor: FOOD_COLOR }} />
+                </div>
+                <p className="mt-1.5 text-xs text-muted">First time only: a one-time download (about 90 MB, Wi-Fi is best). After that it&apos;s quick.</p>
+              </>
+            )}
+            {state.phase === "reading" && <p className="pt-2 font-semibold">Looking at your photo…</p>}
+            {state.phase === "error" && (
+              <p className="pt-1 text-muted">
+                The food reader didn&apos;t load (no internet?).{" "}
+                <button type="button" onClick={() => file && look(file)} className="font-semibold text-ink underline">
+                  Try again
+                </button>
+              </p>
+            )}
+            {state.phase === "done" && (
+              <p className="pt-1 text-muted">
+                {state.notFood ? <>This looks like {state.notFood}, not food. If it is food, tick it below.</> : <>Tick what&apos;s in the photo and set how much.</>}
+              </p>
+            )}
+            <div className="mt-2 flex gap-3 text-xs">
+              <button type="button" onClick={() => camera.current?.click()} className="text-muted hover:text-ink">
+                Retake
+              </button>
+              <button type="button" onClick={() => library.current?.click()} className="text-muted hover:text-ink">
+                Choose another
+              </button>
+            </div>
+          </div>
+        </div>
       )}
-      {preview && (
-        <button type="button" onClick={() => input.current?.click()} className="mt-2 text-xs text-muted hover:text-ink">
-          Use a different photo
-        </button>
+
+      {state.phase === "done" && (
+        <>
+          <ul className="mt-3 flex flex-col gap-1.5">
+            {state.guesses.map(({ food, chance }) => {
+              const k = amounts[food.key] ?? 0;
+              const on = k > 0;
+              const m = macrosAt(food, food.grams * (k || 1));
+              return (
+                <li key={food.key} className="rounded-xl bg-raised/60" style={on ? { boxShadow: `inset 0 0 0 1px ${FOOD_COLOR}` } : undefined}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setAmounts((a) => ({ ...a, [food.key]: on ? 0 : 1 }))}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left"
+                  >
+                    <span
+                      className={cx("flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs font-bold", on ? "border-transparent text-black" : "border-line")}
+                      style={on ? { backgroundColor: FOOD_COLOR } : undefined}
+                      aria-hidden="true"
+                    >
+                      {on ? "✓" : ""}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm">{food.name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {portionLabel(food, portionOptions(food)[0], k || 1)} · {Math.round(m.protein)}g P
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="block text-sm tabular-nums">{m.cal}</span>
+                      <span className="block text-[10px] text-faint">{chance >= 0.5 ? "very likely" : chance >= 0.15 ? "likely" : "maybe"}</span>
+                    </span>
+                  </button>
+                  {on && (
+                    <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="radiogroup" aria-label={`How much ${food.name}`}>
+                      {[0.5, 1, 1.5, 2, 3].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          role="radio"
+                          aria-checked={k === n}
+                          onClick={() => setAmounts((a) => ({ ...a, [food.key]: n }))}
+                          className={cx("rounded-full border px-2.5 py-0.5 text-xs font-semibold", k === n ? "border-transparent text-black" : "border-line text-muted")}
+                          style={k === n ? { backgroundColor: FOOD_COLOR } : undefined}
+                        >
+                          {n === 0.5 ? "½" : n === 1.5 ? "1½" : `${n}`}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            disabled={!items.length || pending}
+            onClick={() => onAdd(items)}
+            className="mt-3 w-full rounded-xl py-3 text-sm font-semibold text-black disabled:opacity-40"
+            style={{ backgroundColor: FOOD_COLOR }}
+          >
+            {items.length ? `Add ${items.length === 1 ? items[0].name : `${items.length} foods`} · ${totalCal.toLocaleString()} cal` : "Tick what you ate"}
+          </button>
+          <div className="mt-2 flex justify-between gap-2 text-xs">
+            <button type="button" onClick={onSearch} className="text-muted hover:text-ink">
+              Not here? Search instead
+            </button>
+            <button type="button" onClick={() => setForClaude((v) => !v)} className="text-muted hover:text-ink">
+              Full plate? Ask Claude
+            </button>
+          </div>
+        </>
       )}
-      <input
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        maxLength={300}
-        placeholder="Anything Claude can't see? “ate half”, “no cheese”, “it's 2 servings”"
-        className={cx(inputClass, "mt-3 w-full")}
-        aria-label="Note for Claude"
-      />
-      <button type="button" disabled={!file || busy} onClick={send} className="mt-3 w-full rounded-xl py-3 text-sm font-semibold text-black disabled:opacity-40" style={{ backgroundColor: FOOD_COLOR }}>
-        {busy ? "Saving…" : "Save for Claude"}
-      </button>
-      <p className="mt-3 text-xs leading-relaxed text-faint">
-        How it works: the photo is kept privately in your account. In the Claude app, say “log my food photos”. Claude looks at it through your
-        dashboard connector, estimates each food and shows you the list; nothing is saved until you say yes.
-      </p>
+
+      {preview && (forClaude || state.phase === "error") && (
+        <div className="fade-in mt-3 rounded-2xl border border-line p-3">
+          <p className="text-xs text-muted">
+            For a full plate or a Nutrition Facts label, Claude can split the photo into every food. It&apos;s saved privately; then in Claude say “log my food photos”.
+          </p>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={300}
+            placeholder="Anything Claude can't see? “ate half”, “no cheese”"
+            className={cx(inputClass, "mt-2 w-full")}
+            aria-label="Note for Claude"
+          />
+          <button type="button" disabled={!file || busy} onClick={sendToClaude} className="mt-2 w-full rounded-xl bg-raised py-2.5 text-sm font-semibold disabled:opacity-40">
+            {busy ? "Saving…" : "Save for Claude"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
+
+type PhotoState =
+  | { phase: "idle" }
+  | { phase: "loading"; percent: number }
+  | { phase: "reading" }
+  | { phase: "error" }
+  | { phase: "done"; guesses: { food: FoodChoice; chance: number }[]; notFood: string | null };
 
 // ── Barcode ────────────────────────────────────────────────────────────────
 

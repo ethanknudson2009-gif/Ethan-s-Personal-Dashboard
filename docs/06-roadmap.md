@@ -84,6 +84,7 @@
 - [x] Claude connector food tools: `search_foods`, `estimate_meal`, `get_food_day`, `get_food_week` (weekly check-in), `get_food_photos`, `dismiss_food_photo`, `log_food` (many foods, only after Ethan says yes), `fix_food`
 - [x] Barcode lookup of new products (Nov 29): Open Food Facts (free, no account; Ethan OK'd it), credited in the app. Foods saved with a barcode win over it.
 - [x] Food extras (Nov 29): "Your usual breakfast/lunch…" one-tap list in search, "Save this meal as one food", a My foods list with remove + Undo, and meals said without "ate" ("2 big macs from mcdonalds") go to Food.
+- [x] Food photos name the food on the phone (Nov 30): a free, open-source image model (OpenAI CLIP ViT-B/32, MIT license) runs in the browser with Transformers.js (Apache-2.0, npm). It compares the photo with every everyday food in our library (vectors built once by `scripts/food-vision-labels.mts`), ticks the best guess, and you set the amount and tap Add. No account or key; the photo is not uploaded. "Full plate? Ask Claude" still sends it to Claude for mixed plates and labels.
 - [ ] Calories later: Meal What-If, adaptive goals from weight trend
 
 ## Phase 4: Life

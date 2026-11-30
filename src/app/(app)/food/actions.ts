@@ -18,6 +18,7 @@ import { mealAt, readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/sp
 import { scaleNumbers, scaleServing } from "@/lib/food/scale";
 import { withBrand } from "@/lib/food/portion";
 import { lookupBarcode } from "@/lib/food/off";
+import { FOOD_BY_KEY } from "@/lib/food/library";
 
 type Fail = { ok: false; error: string };
 type Ok<T = object> = { ok: true } & T;
@@ -263,6 +264,15 @@ export async function suggestGoalsAction(bodyWeightLb: number, plan: "cut" | "ma
   const { data } = await supabase.from("workouts").select("started_at").gte("started_at", since).is("deleted_at", null).eq("skipped", false);
   const days = new Set((data ?? []).map((w) => w.started_at.slice(0, 10))).size;
   return { ok: true, goals: suggestGoals(bodyWeightLb, plan, Math.round(days / 4)) };
+}
+
+/** The foods a photo was recognized as (library keys from the on-phone model), in the same order. */
+export async function libraryFoodsAction(keys: string[]): Promise<FoodChoice[]> {
+  return keys
+    .slice(0, 12)
+    .map((k) => FOOD_BY_KEY.get(String(k)))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f))
+    .map((f) => choice(f, "library"));
 }
 
 /** Search box: your foods, our library, then USDA. */
