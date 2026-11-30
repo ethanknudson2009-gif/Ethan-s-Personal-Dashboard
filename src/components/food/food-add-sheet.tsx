@@ -27,6 +27,7 @@ import { useTaskSheet } from "@/components/task-sheet";
 import { FOOD_COLOR, MEAL_LABEL, MEAL_ORDER } from "./food-colors";
 import { BarcodeScanner } from "./barcode-scanner";
 import { OFF_CREDIT } from "@/lib/food/off";
+import { isProductCode } from "@/lib/food/barcode";
 import { suggestionsFor, type UsualFood, type UsualFoods } from "@/lib/food/usual";
 
 export type QuickFood = UsualFood;
@@ -807,8 +808,9 @@ function BarcodeTab({ pending, onAdd }: { pending: boolean; onAdd: (item: NewFoo
           ← Scan another
         </button>
         <p className="mt-2 text-sm">
-          {found.name ? <>Found “{found.name}” but not its numbers.</> : <>New barcode <span className="font-mono text-muted">{code}</span>.</>} Add it once from the
-          label:
+          {found.name ? <>Found “{found.name}” but not its numbers.</> : <>New barcode <span className="font-mono text-muted">{code}</span>.</>}
+          {!isProductCode(code) && <span className="text-warn"> That number doesn&apos;t check out (barcodes end in a check digit), so make sure it&apos;s typed right.</span>} Add it once from
+          the label:
         </p>
         <CustomTab
           pending={pending}

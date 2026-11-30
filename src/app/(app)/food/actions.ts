@@ -18,6 +18,7 @@ import { mealAt, readMeal, type FoodItem, type Meal, MEALS } from "@/lib/food/sp
 import { scaleNumbers, scaleServing } from "@/lib/food/scale";
 import { withBrand } from "@/lib/food/portion";
 import { lookupBarcode } from "@/lib/food/off";
+import { barcodeVariants, normalizeBarcode } from "@/lib/food/barcode";
 import { FOOD_BY_KEY } from "@/lib/food/library";
 
 type Fail = { ok: false; error: string };
@@ -359,7 +360,7 @@ export async function saveMyFoodAction(input: NewMyFood): Promise<Ok<{ id: strin
     protein_g: r1(f.protein) ?? 0,
     carbs_g: r1(f.carbs) ?? 0,
     fat_g: r1(f.fat) ?? 0,
-    barcode: f.barcode ?? null,
+    barcode: f.barcode ? normalizeBarcode(f.barcode) : null,
     brand: f.brand || null,
   };
   const { data, error } = f.barcode
@@ -412,10 +413,19 @@ export async function logSpokenFoodAction(input: z.input<typeof spokenSchema>): 
  * calories listed, so the "add it once" form can start with it.
  */
 export async function findBarcodeAction(code: string): Promise<{ food: FoodChoice | null; name: string | null }> {
-  if (!/^\d{6,14}$/.test(code)) return { food: null, name: null };
+  const c = code.replace(/\D/g, "");
+  if (!/^\d{6,14}$/.test(c)) return { food: null, name: null };
   const supabase = await createClient();
-  const { data } = await supabase.from("my_foods").select("id, name, aliases, serving, grams, calories, protein_g, carbs_g, fat_g, brand").eq("barcode", code).maybeSingle();
+  // Saved under any spelling of the same code (UPC-A, EAN-13, a can's short UPC-E).
+  const { data } = await supabase
+    .from("my_foods")
+    .select("id, name, aliases, serving, grams, calories, protein_g, carbs_g, fat_g, brand")
+    .in("barcode", barcodeVariants(c))
+    .limit(1)
+    .maybeSingle();
   if (data) return { food: choice(myFoodToFood(data), "mine"), name: data.name };
-  const off = await lookupBarcode(code);
+  const norm = normalizeBarcode(c);
+  let off = await lookupBarcode(norm);
+  if (!off.food && !off.name && norm !== c) off = await lookupBarcode(c);
   return { food: off.food ? choice(off.food, "off") : null, name: off.name };
 }
