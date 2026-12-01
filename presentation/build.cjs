@@ -166,12 +166,12 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     panel(s, x, y, w, 1.12, an(g));
     mono(s, tag, { x: x + 0.22, y: y + 0.16, w: w - 0.4, h: 0.22, fontSize: 10.5, color: TEAL, objectName: an(g) });
     mono(s, cost, { x: x + w - 1.42, y: y + 0.16, w: 1.2, h: 0.22, fontSize: 10.5, color: HEX.faint, align: "right", objectName: an(g) });
-    text(s, name, { x: x + 0.22, y: y + 0.4, w: w - 0.4, h: 0.32, fontSize: 16, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 0.22, y: y + 0.74, w: w - 0.4, h: 0.3, fontSize: 14, color: MUTED, objectName: an(g) });
+    text(s, name, { x: x + 0.22, y: y + (sub ? 0.4 : 0.52), w: w - 0.4, h: 0.32, fontSize: 18, fontFace: HEAD, objectName: an(g) });
+    if (sub) text(s, sub, { x: x + 0.22, y: y + 0.74, w: w - 0.4, h: 0.3, fontSize: 14, color: MUTED, objectName: an(g) });
   };
-  box(2.0, "CLIENT", "iPhone + browser", "home-screen app", 5);
-  box(3.6, "APP", "Next.js on Vercel", "free plan", 6);
-  box(5.2, "DATA", "Supabase", "free plan · only I see my data", 7);
+  box(2.0, "CLIENT", "iPhone + browser", "", 5);
+  box(3.6, "APP", "Next.js on Vercel", "", 6);
+  box(5.2, "DATA", "Supabase", "only I see my data", 7);
   s.addImage({ path: A("glow.png"), x: 10.75 + (R - 10.75) / 2 - 1.3, y: 4.16 - 1.3, w: 2.6, h: 2.6, transparency: 55, objectName: an(8, "fade") });
   box(3.6, "AI", "Claude Pro", "MCP connector", 8, 10.75, R - 10.75, "+$0");
   // The punchline: what all of it costs per month.
@@ -333,7 +333,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const lx = L + 0.35, iw = pw - 0.7;
   mono(s, "CLAUDE CONNECTOR  ·  MCP", { x: lx, y: 2.25, w: iw, h: 0.25, fontSize: 11, color: TEAL, objectName: an(1) });
   text(s, "Claude reads and writes my dashboard", { x: lx, y: 2.55, w: iw, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(1) });
-  text(s, "On my regular Pro plan. No API key, no bill.", { x: lx, y: 3.0, w: iw, h: 0.3, fontSize: 14, color: MUTED, objectName: an(1) });
+  text(s, "No API key, no bill.", { x: lx, y: 3.0, w: iw, h: 0.3, fontSize: 14, color: MUTED, objectName: an(1) });
   const bubble = (t, x, y, w, me, g) => {
     s.addText(t, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h: me ? 0.46 : 0.78, rectRadius: 0.12, fill: { color: me ? HEX.teal : "151C2C" }, line: { color: me ? HEX.teal : HEX.line, width: 0.75 }, fontSize: 14, color: me ? "05070D" : INK, bold: me, margin: [10, 10, 4, 4], valign: "middle", objectName: an(g) });
   };
@@ -347,7 +347,6 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const rx = 6.75, rw = 2.85;
   mono(s, "ON-PHONE VISION  ·  CLIP", { x: rx, y: 2.25, w: rw + 0.3, h: 0.25, fontSize: 11, color: TEAL, objectName: an(5) });
   text(s, ["The phone", "names the food"].join("\n"), { x: rx, y: 2.55, w: rw, h: 0.75, fontSize: 19, fontFace: HEAD, objectName: an(5) });
-  text(s, "Free, open-source, on my phone.", { x: rx, y: 3.3, w: rw, h: 0.5, fontSize: 14, color: MUTED, objectName: an(5) });
   const steps = [["01", "Snap a photo"], ["02", "It guesses “apple”"], ["03", "I check the amount"], ["04", "Saved, never uploaded"]];
   hair(s, rx, 4.0, rw, 0, an(6, "wipe"));
   steps.forEach(([num, t], i) => {
@@ -369,7 +368,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     ["CLASSES", "My 8 real classes", "World History to AutoCAD"],
     ["WORK", "PRMI and Mike", "Knows LE, VOE and “primary”"],
     ["GYM", "My 4-day split", "Chest, back, legs, shoulders"],
-    ["VOICE", "How I actually talk", "“tricep school crusher” = skull crushers"],
+    ["VOICE", "How I actually talk", "Hears “skull crushers” right"],
     ["TIME", "Arizona time", "No daylight-saving mix-ups"],
     ["FOOD", "My usual breakfast", "One tap, every morning"],
   ];
