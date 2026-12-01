@@ -91,9 +91,10 @@ function hair(s, x, y, w, h, name, color = HEX.line) {
 
 function panel(s, x, y, w, h, name, o = {}) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-    x, y, w, h, rectRadius: o.r ?? 0.08,
-    fill: { color: o.fill ?? PANEL, transparency: o.fillT ?? 15 },
-    line: { color: o.line ?? HEX.line, width: 0.75 },
+    // Soft glass: rounder corners, see-through fill and a faint edge, so panels sit in the background.
+    x, y, w, h, rectRadius: o.r ?? 0.16,
+    fill: { color: o.fill ?? PANEL, transparency: o.fillT ?? 35 },
+    line: { color: o.line ?? "2A3550", width: 0.75, transparency: o.line ? 0 : 35 },
     objectName: name,
   });
 }
@@ -133,28 +134,27 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 2. THE IDEA
 {
   const s = slide("CONTENT", "01 / THE IDEA", "My day was spread across five apps");
-  text(s, [{ text: "One button.", options: { breakLine: true } }, { text: "Just talk.", options: { color: TEAL } }], { x: L, y: 2.2, w: 6, h: 1.8, fontSize: 52, fontFace: HEAD, objectName: an(1) });
-  text(s, "I pick up my phone, press one button and say what I need. The app figures out where it goes.", { x: L, y: 4.15, w: 5.4, h: 0.8, fontSize: 17, color: MUTED, objectName: an(2) });
-  // The real bottom bar from the app: the + in the middle is the button.
-  s.addImage({ path: A("glow.png"), x: L + 1.95, y: 4.95, w: 1.7, h: 1.7, transparency: 45, objectName: an(7, "fade") });
-  s.addImage({ path: A("nav.png"), x: L - 0.15, y: 5.15, w: 5.75, h: 5.75 * (332 / 1170), objectName: an(7, "zoom"), altText: "The app's bottom bar with the + talk button" });
-  // Two ripples around the + button, so eyes go straight to it.
-  [[1.2, 45, 8], [1.6, 72, 9]].forEach(([d, t, g]) =>
-    s.addShape(pres.shapes.OVAL, { x: 3.42 - d / 2, y: 5.85 - d / 2, w: d, h: d, fill: { type: "none" }, line: { color: HEX.teal, width: 1, transparency: t }, objectName: an(g, "zoom") }));
+  text(s, [{ text: "One button.", options: { breakLine: true } }, { text: "Just talk.", options: { color: TEAL } }], { x: L, y: 2.15, w: 5.2, h: 1.8, fontSize: 50, fontFace: HEAD, objectName: an(1) });
+  text(s, "I pick up my phone, press one button and say what I need. The app figures out where it goes.", { x: L, y: 4.1, w: 4.6, h: 1.0, fontSize: 17, color: MUTED, objectName: an(2) });
+  mono(s, "SAID  “chest day bench 3x10 at 135…”", { x: L, y: 5.55, w: 4.8, h: 0.25, fontSize: 10, charSpacing: 0, objectName: an(3, "fade") });
+  mono(s, "WENT TO  GYM, as a whole workout", { x: L, y: 5.9, w: 4.8, h: 0.25, fontSize: 10, charSpacing: 0, color: TEAL, objectName: an(3, "fade") });
+  // The real talk screen, right after I said one sentence.
+  phone(s, "talk-workout", 5.95, 1.85, 5.0, "!!phone-main", { glow: true, glowName: "!!glow", glowT: 45 });
   const areas = [["School", "classes · homework · grades"], ["Work", "PRMI · tasks for Mike"], ["Gym", "splits · lifts · progress"], ["Food", "calories · protein · photos"], ["Money", "in · out · categories"]];
-  const x = 7.3;
-  hair(s, x, 2.05, R - x, 0, an(1, "wipe"));
+  const x = 8.85;
+  hair(s, x, 2.0, R - x, 0, an(4, "wipe"));
   areas.forEach(([a, sub], i) => {
-    const y = 2.05 + i * 0.9;
-    const g = 2 + i;
-    mono(s, `0${i + 1}`, { x, y: y + 0.32, w: 0.5, h: 0.3, color: TEAL, objectName: an(g) });
-    text(s, a, { x: x + 0.65, y: y + 0.25, w: 1.6, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 2.3, y: y + 0.32, w: 3.1, h: 0.3, fontSize: 13, color: MUTED, objectName: an(g) });
-    hair(s, x, y + 0.9, R - x, 0, an(g, "wipe"));
+    const y = 2.0 + i * 0.93;
+    const g = 4 + i;
+    mono(s, `0${i + 1}`, { x, y: y + 0.24, w: 0.5, h: 0.3, color: TEAL, objectName: an(g) });
+    text(s, a, { x: x + 0.55, y: y + 0.15, w: R - x - 0.55, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x: x + 0.55, y: y + 0.54, w: R - x - 0.55, h: 0.28, fontSize: 12.5, color: MUTED, objectName: an(g) });
+    hair(s, x, y + 0.93, R - x, 0, an(g, "wipe"));
   });
   notes(s, `Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
-  So the idea was simple: one button. I pick up my phone, press it, and say what I need, like "bench 3 by 10 at 135" or "speech journal due Friday." The app figures out where it belongs.
-  At the bottom is the real button from the app: the plus in the middle of the bottom bar. These five areas on the right are what it covers. Everything else in the project is built around that one button.`);
+  So the idea was simple: one button. I pick up my phone, press it, and say what I need. The app figures out where it belongs.
+  The phone shows a real example: I said "chest day bench 3x10 at 135, incline 3 sets of 8 at 50 and cable flys," and it came back as one whole workout, ready to save to the gym.
+  The five areas on the right are what it covers. Everything else in the project is built around that one button.`);
 }
 
 // 3. RULES + STACK
@@ -293,9 +293,8 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     text(s, det, { x: L + 4.9, y: y + 0.16, w: 1.75, h: 0.3, fontSize: 13, color: MUTED, align: "right", objectName: an(g) });
     hair(s, L, y + 0.58, 6.7, 0, an(g, "wipe"));
   });
-  const cw = 3.6, ch = cw * (1724 / 1170);
-  s.addImage({ path: A("shadow.png"), x: 8.5 - 0.8, y: 1.25, w: cw + 1.6, h: ch + 0.6, transparency: 25, objectName: "!!phone-main-shadow" });
-  s.addImage({ path: A("card-list-good.png"), x: 8.5, y: 1.4, w: cw, h: ch, objectName: "!!phone-main", altText: "Heard 4 things: Bench, Lunch, Speech journal, Send Mike the files" });
+  // The real talk screen: the same sentence, heard as 4 things.
+  phone(s, "talk-list2", 9.35, 0.62, 6.25, "!!phone-main", { glow: true, glowName: "!!glow", glowT: 55 });
   notes(s, `This is the part I'm proudest of. Here's one real sentence I said: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
   The app splits it into four separate things and sends each to the right place: a workout set to the gym, twelve dollars to money, a Speech assignment due Friday, and a work task for 5 PM.
   On the right is the real screen. I always see this preview before anything is saved, so nothing wrong gets saved by accident.
@@ -331,41 +330,39 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 8. AI FOR $0
 {
   const s = slide("CONTENT", "07 / AI FOR $0", "Two kinds of AI, zero cost");
-  const colW = (R - L - 0.3) / 2;
-  [[L, 1], [L + colW + 0.3, 5]].forEach(([x, g]) => panel(s, x, 1.95, colW, 4.4, an(g)));
-  // Left: Claude connector.
-  const lx = L + 0.35;
-  mono(s, "CLAUDE CONNECTOR  ·  MCP", { x: lx, y: 2.25, w: 5, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(1) });
-  text(s, "Claude reads and writes my dashboard", { x: lx, y: 2.55, w: colW - 0.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(1) });
-  text(s, "On my regular Pro plan. No API key, no bill.", { x: lx, y: 3.0, w: colW - 0.7, h: 0.3, fontSize: 13, color: MUTED, objectName: an(1) });
+  // Left: Claude connector, as a chat.
+  const pw = 5.55;
+  panel(s, L, 1.95, pw, 4.55, an(1));
+  const lx = L + 0.35, iw = pw - 0.7;
+  mono(s, "CLAUDE CONNECTOR  ·  MCP", { x: lx, y: 2.25, w: iw, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(1) });
+  text(s, "Claude reads and writes my dashboard", { x: lx, y: 2.55, w: iw, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(1) });
+  text(s, "On my regular Pro plan. No API key, no bill.", { x: lx, y: 3.0, w: iw, h: 0.3, fontSize: 13, color: MUTED, objectName: an(1) });
   const bubble = (t, x, y, w, me, g) => {
     s.addText(t, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h: me ? 0.46 : 0.78, rectRadius: 0.12, fill: { color: me ? HEX.teal : "151C2C" }, line: { color: me ? HEX.teal : HEX.line, width: 0.75 }, fontSize: 12.5, color: me ? "05070D" : INK, bold: me, margin: [10, 10, 4, 4], valign: "middle", objectName: an(g) });
   };
-  mono(s, "ME", { x: lx + colW - 0.7 - 2.2, y: 3.42, w: 2.2, h: 0.2, fontSize: 8.5, align: "right", objectName: an(2) });
-  mono(s, "CLAUDE", { x: lx, y: 4.02, w: 2, h: 0.2, fontSize: 8.5, objectName: an(3) });
-  bubble("log my food photos", lx + colW - 0.7 - 2.2, 3.6, 2.2, true, 2);
-  bubble("Found 2 photos: chicken bowl ≈ 650 cal, apple ≈ 95 cal. Save both?", lx, 4.2, 3.9, false, 3);
-  bubble("yes", lx + colW - 0.7 - 0.8, 5.15, 0.8, true, 4);
-  mono(s, "✓ SAVED TO FOOD", { x: lx, y: 5.95, w: 3, h: 0.25, fontSize: 10, color: TEAL, objectName: an(4, "fade") });
-  // Right: on-phone vision.
-  const rx = L + colW + 0.3 + 0.35;
-  mono(s, "ON-PHONE VISION  ·  CLIP", { x: rx, y: 2.25, w: 5, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(5) });
-  text(s, "The phone names the food", { x: rx, y: 2.55, w: colW - 0.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(5) });
-  text(s, "A free, open-source model running in the browser.", { x: rx, y: 3.0, w: colW - 0.7, h: 0.3, fontSize: 13, color: MUTED, objectName: an(5) });
+  mono(s, "ME", { x: lx + iw - 2.2, y: 3.5, w: 2.2, h: 0.2, fontSize: 8.5, align: "right", objectName: an(2) });
+  bubble("log my food photos", lx + iw - 2.2, 3.68, 2.2, true, 2);
+  mono(s, "CLAUDE", { x: lx, y: 4.22, w: 2, h: 0.2, fontSize: 8.5, objectName: an(3) });
+  bubble("Found 2 photos: chicken bowl ≈ 650 cal, apple ≈ 95 cal. Save both?", lx, 4.4, 3.9, false, 3);
+  bubble("yes", lx + iw - 0.8, 5.35, 0.8, true, 4);
+  mono(s, "✓ SAVED TO FOOD", { x: lx, y: 6.0, w: 3, h: 0.25, fontSize: 10, color: TEAL, objectName: an(4, "fade") });
+  // Right: on-phone vision, next to the real Add food screen.
+  const rx = 6.75, rw = 2.85;
+  mono(s, "ON-PHONE VISION  ·  CLIP", { x: rx, y: 2.25, w: rw + 0.3, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(5) });
+  text(s, "The phone names the food", { x: rx, y: 2.55, w: rw, h: 0.75, fontSize: 19, fontFace: HEAD, objectName: an(5) });
+  text(s, "A free, open-source model that runs in the browser.", { x: rx, y: 3.3, w: rw, h: 0.5, fontSize: 13, color: MUTED, objectName: an(5) });
   const steps = [["01", "Snap a photo"], ["02", "It guesses “apple”"], ["03", "I check the amount"], ["04", "Saved, never uploaded"]];
+  hair(s, rx, 4.0, rw, 0, an(6, "wipe"));
   steps.forEach(([num, t], i) => {
-    const y = 3.62 + i * 0.68;
-    mono(s, num, { x: rx, y: y + 0.05, w: 0.5, h: 0.25, fontSize: 10.5, color: TEAL, objectName: an(6 + i) });
-    text(s, t, { x: rx + 0.55, y, w: 2.1, h: 0.35, fontSize: 14, objectName: an(6 + i) });
-    if (i < 3) hair(s, rx, y + 0.52, 2.5, 0, an(6 + i, "wipe"));
+    const y = 4.0 + i * 0.62;
+    mono(s, num, { x: rx, y: y + 0.21, w: 0.5, h: 0.25, fontSize: 10.5, color: TEAL, objectName: an(6 + i) });
+    text(s, t, { x: rx + 0.5, y: y + 0.16, w: rw - 0.5, h: 0.35, fontSize: 14, objectName: an(6 + i) });
+    hair(s, rx, y + 0.62, rw, 0, an(6 + i, "wipe"));
   });
-  // The real "Add food" sheet from the app, Photo tab open.
-  const fw = 2.3, fh = fw * (880 / 1170);
-  s.addImage({ path: A("shadow.png"), x: R - 0.35 - fw - 0.4, y: 3.95 - 0.25, w: fw + 0.8, h: fh + 0.6, transparency: 35, objectName: an(5, "fade") });
-  s.addImage({ path: A("card-food-photo.png"), x: R - 0.35 - fw, y: 3.95, w: fw, h: fh, objectName: an(5, "float"), altText: "The app's Add food sheet with Take a photo and Choose a photo" });
+  phone(s, "food-photo", 9.83, 0.62, 6.25, an(5, "fade"), { glow: true, glowFile: "glow-amber", glowName: an(0, "fade"), glowT: 50 });
   notes(s, `AI usually costs money through something called an API key. We found two ways around that.
   On the left: a connector, using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
-  On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.`);
+  On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. That's the real Add food screen. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.`);
 }
 
 // 9. PERSONALIZED

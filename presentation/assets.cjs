@@ -2,8 +2,7 @@
  * Images for the deck (v2, cleaner look), written to assets/:
  *   bg.png / bg-hero.png   near-black background, faint blueprint grid, soft teal light
  *   frame-<shot>.png       a screenshot in a slim phone frame
- *   shadow.png, glow.png   soft shadow / light placed under phones
- *   card-<name>.png        part of a screenshot with a hairline border
+ *   shadow.png, glow*.png  soft shadow / light placed under phones (teal, plus one per area color)
  * Run: node assets.cjs
  */
 const fs = require("fs");
@@ -94,35 +93,10 @@ async function softs() {
   }
 }
 
-/** Part of a screenshot, rounded, with a hairline border. */
-async function card(name, file, box, width = 840) {
-  const img = await sharp(path.join(SHOTS, `${file}.png`)).extract(box).resize(width).png().toBuffer();
-  const { width: w, height: h } = await sharp(img).metadata();
-  const r = 28;
-  await sharp(img)
-    .composite([
-      { input: svg(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${r}" fill="#fff"/></svg>`), blend: "dest-in" },
-      { input: svg(`<svg width="${w}" height="${h}"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${r}" fill="none" stroke="#2a3346" stroke-width="2"/></svg>`) },
-    ])
-    .png({ compressionLevel: 9 }).toFile(path.join(OUT, `card-${name}.png`));
-}
-
-/** The app's real bottom bar (with the + talk button), edges faded into the slide. */
-async function navBar() {
-  const W = 1170, H = 332;
-  const img = await sharp(path.join(SHOTS, "grades.png")).extract({ left: 0, top: 2200, width: W, height: H }).png().toBuffer();
-  const mask = await sharp(svg(`<svg width="${W}" height="${H}"><rect x="40" y="30" width="${W - 80}" height="${H - 60}" rx="60" fill="#fff"/></svg>`)).blur(18).png().toBuffer();
-  await sharp(img).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png({ compressionLevel: 9 }).toFile(path.join(OUT, "nav.png"));
-}
-
 (async () => {
-  await navBar();
   await background("bg.png", 0.92, 0.0, 0.16);
   await background("bg-hero.png", 0.78, 0.45, 0.24);
   await softs();
-  for (const s of ["today", "school", "gym", "food", "money", "talk-list2", "gym-live", "food-photo", "inbox", "calendar", "grades", "life"]) await frame(s);
-  await card("list-good", "talk-list2", { left: 0, top: 808, width: 1170, height: 1724 });
-  await card("list-bad", "talk-list", { left: 0, top: 1150, width: 1170, height: 1382 });
-  await card("food-photo", "food-photo", { left: 0, top: 1420, width: 1170, height: 880 });
+  for (const s of ["today", "school", "gym", "food", "money", "talk-list2", "gym-live", "food-photo", "talk-workout", "inbox", "calendar", "grades", "life"]) await frame(s);
   console.log("assets done");
 })().catch((e) => { console.error(e); process.exit(1); });

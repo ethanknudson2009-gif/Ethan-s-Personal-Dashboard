@@ -11,8 +11,9 @@ I built it in about three weeks with Claude Code, and it cost zero dollars.
 ## 2. My day was spread across five apps
 
 Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
-So the idea was simple: one button. I pick up my phone, press it, and say what I need, like "bench 3 by 10 at 135" or "speech journal due Friday." The app figures out where it belongs.
-At the bottom is the real button from the app: the plus in the middle of the bottom bar. These five areas on the right are what it covers. Everything else in the project is built around that one button.
+So the idea was simple: one button. I pick up my phone, press it, and say what I need. The app figures out where it belongs.
+The phone shows a real example: I said "chest day bench 3x10 at 135, incline 3 sets of 8 at 50 and cable flys," and it came back as one whole workout, ready to save to the gym.
+The five areas on the right are what it covers. Everything else in the project is built around that one button.
 
 ## 3. Built for $0, in a web browser
 
@@ -53,7 +54,7 @@ There's also a calendar, reminders, habits and a morning and evening planner, al
 
 AI usually costs money through something called an API key. We found two ways around that.
 On the left: a connector, using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
-On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.
+On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. That's the real Add food screen. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.
 
 ## 9. Built around my life, not a template
 
@@ -64,7 +65,7 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 10. Three weeks of building
 
-Some numbers. 148 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+Some numbers. 149 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
 About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
