@@ -1,6 +1,6 @@
 /**
- * Screenshots of the app for the slides, taken at iPhone 13 size (390×844
- * points, 3× pixels) from the local dev server's demo pages (sample data).
+ * Screenshots of the app for the slides, 1170 px wide like an iPhone 13, laid
+ * out 350 points wide (a bit bigger on screen) from the dev server demo pages (sample data).
  * Drives the Edge that's already installed (puppeteer-core, no extra browser).
  *
  *   npm run dev            (in the app folder, port 3000)
@@ -18,6 +18,10 @@ const CLEAN = `nextjs-portal, [data-nextjs-toast], [data-next-badge-root] { disp
 
 const SHOTS = require("./shots.cjs");
 
+// Shoot on a slightly narrower phone (350 pt instead of 390) but at the same
+// 1170 px: the real layout, with text and buttons ~11% bigger on the slide.
+const VW = 350;
+
 async function run() {
   const only = process.argv[2];
   // Edge started by hand with --remote-debugging-port=9333 (puppeteer can't launch it here).
@@ -27,7 +31,7 @@ async function run() {
       if (only && s.name !== only) continue;
       const page = await browser.newPage();
       page.on("console", (m) => m.type() === "error" && console.log("  console:", m.text().slice(0, 300)));
-      await page.setViewport(s.desktop ? { width: 1440, height: 900, deviceScaleFactor: 2 } : { width: 390, height: s.height ?? 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+      await page.setViewport(s.desktop ? { width: 1440, height: 900, deviceScaleFactor: 2 } : { width: s.vw ?? VW, height: s.height ?? Math.round(((s.vw ?? VW) * 844) / 390), deviceScaleFactor: 1170 / (s.vw ?? VW), isMobile: true, hasTouch: true });
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await page.goto(BASE + s.path, { waitUntil: "networkidle0", timeout: 90000 });
       // Full-page shots: the floating bottom bar would land mid-page, so hide it.

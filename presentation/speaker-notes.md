@@ -13,7 +13,7 @@ I built it in about three weeks with Claude Code, and it cost zero dollars.
 Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
 So the idea was simple: one button. I pick up my phone, press it, and say what I need. The app figures out where it belongs.
 The phone shows a real example: I said "chest day bench 3x10 at 135, incline 3 sets of 8 at 50 and cable flys," and it came back as one whole workout, ready to save to the gym.
-The five areas on the right are what it covers. Everything else in the project is built around that one button.
+Everything else in the project is built around that one button.
 
 ## 3. Built for $0, in a web browser
 
@@ -65,7 +65,7 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 10. Three weeks of building
 
-Some numbers. 150 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+Some numbers. 151 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
 About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
@@ -73,7 +73,7 @@ The chart shows commits per day. November 17th was the biggest day with 39, when
 
 The hardest bug: the mic on my iPhone worked the first time I opened the app, and then never again.
 We tried five different fixes based on guesses, and none of them worked.
-So we stopped guessing. We made the phone send a tiny log of what the mic was doing, only timings, never my words. The log showed the iPhone was handing the page a silent microphone. The fix was to do every listen in a brand-new hidden page that gets thrown away afterward. It's been fixed since November 24th.
+So we stopped guessing. We made the phone send a tiny log of what the mic was doing, only events, never my words. The log showed the iPhone was handing the page a silent microphone. The fix was to do every listen in a brand-new hidden page that gets thrown away afterward. It's been fixed since November 24th.
 The biggest lesson of the whole project: when you're stuck, stop guessing and measure.
 
 ## 12. Still improving, and what comes next

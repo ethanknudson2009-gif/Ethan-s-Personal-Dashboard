@@ -54,7 +54,8 @@ async function background(file, glowX, glowY, strength) {
 
 /** Slim phone frame. Output 640 x ~1400, transparent corners. */
 async function frame(name) {
-  const W = 600, SB = 74, B = 14;
+  // Full screenshot resolution (1170 px wide) so the screens stay sharp on a big projector.
+  const W = 1170, K = W / 600, SB = Math.round(74 * K), B = Math.round(14 * K);
   const SH = Math.round((2532 / 1170) * W);
   const H = SH + SB;
   const shot = await sharp(path.join(SHOTS, `${name}.png`)).resize(W, SH).png().toBuffer();
@@ -68,7 +69,7 @@ async function frame(name) {
       <g fill="#e8eef9"><rect x="${V - 196}" y="46" width="6" height="12" rx="2"/><rect x="${V - 186}" y="40" width="6" height="18" rx="2"/><rect x="${V - 176}" y="34" width="6" height="24" rx="2"/>
       <rect x="${V - 150}" y="36" width="44" height="22" rx="6" fill="none" stroke="#e8eef9" stroke-width="2.5"/><rect x="${V - 146}" y="40" width="30" height="14" rx="3"/></g>
     </g></svg>`);
-  const R = 70;
+  const R = Math.round(70 * K);
   const screen = await sharp({ create: { width: W, height: H, channels: 4, background: top } })
     .composite([{ input: bar, left: 0, top: 0 }, { input: shot, left: 0, top: SB }, { input: svg(`<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="${R}" fill="#fff"/></svg>`), blend: "dest-in" }])
     .png().toBuffer();
@@ -76,7 +77,7 @@ async function frame(name) {
   const body = svg(`<svg width="${OW}" height="${OH}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#8c97ad"/><stop offset="0.25" stop-color="#2a3142"/><stop offset="0.7" stop-color="#1a1f2b"/><stop offset="1" stop-color="#5d6679"/></linearGradient></defs>
-    <rect x="1.5" y="1.5" width="${OW - 3}" height="${OH - 3}" rx="${R + B}" fill="#020306" stroke="url(#rim)" stroke-width="3"/>
+    <rect x="${1.5 * K}" y="${1.5 * K}" width="${OW - 3 * K}" height="${OH - 3 * K}" rx="${R + B}" fill="#020306" stroke="url(#rim)" stroke-width="${3 * K}"/>
   </svg>`);
   await sharp(body).composite([{ input: screen, left: B, top: B }]).png({ compressionLevel: 9 }).toFile(path.join(OUT, `frame-${name}.png`));
 }
