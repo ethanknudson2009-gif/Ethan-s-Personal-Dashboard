@@ -335,13 +335,17 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   mono(s, "ON-PHONE VISION  ·  CLIP", { x: rx, y: 2.25, w: 5, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(5) });
   text(s, "The phone names the food", { x: rx, y: 2.55, w: colW - 0.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(5) });
   text(s, "A free, open-source model running in the browser.", { x: rx, y: 3.0, w: colW - 0.7, h: 0.3, fontSize: 13, color: MUTED, objectName: an(5) });
-  const steps = [["01", "Snap a photo"], ["02", "The model guesses: “apple”"], ["03", "I check the amount"], ["04", "Saved. The photo never left my phone."]];
+  const steps = [["01", "Snap a photo"], ["02", "It guesses “apple”"], ["03", "I check the amount"], ["04", "Saved, never uploaded"]];
   steps.forEach(([num, t], i) => {
     const y = 3.62 + i * 0.68;
     mono(s, num, { x: rx, y: y + 0.05, w: 0.5, h: 0.25, fontSize: 10.5, color: TEAL, objectName: an(6 + i) });
-    text(s, t, { x: rx + 0.6, y, w: colW - 1.3, h: 0.35, fontSize: 15, objectName: an(6 + i) });
-    if (i < 3) hair(s, rx, y + 0.52, colW - 0.7, 0, an(6 + i, "wipe"));
+    text(s, t, { x: rx + 0.55, y, w: 2.1, h: 0.35, fontSize: 14, objectName: an(6 + i) });
+    if (i < 3) hair(s, rx, y + 0.52, 2.5, 0, an(6 + i, "wipe"));
   });
+  // The real "Add food" sheet from the app, Photo tab open.
+  const fw = 2.3, fh = fw * (880 / 1170);
+  s.addImage({ path: A("shadow.png"), x: R - 0.35 - fw - 0.4, y: 3.95 - 0.25, w: fw + 0.8, h: fh + 0.6, transparency: 35, objectName: an(5, "fade") });
+  s.addImage({ path: A("card-food-photo.png"), x: R - 0.35 - fw, y: 3.95, w: fw, h: fh, objectName: an(5, "float"), altText: "The app's Add food sheet with Take a photo and Choose a photo" });
   notes(s, `AI usually costs money through something called an API key. We found two ways around that.
   On the left: a connector, using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
   On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.`);

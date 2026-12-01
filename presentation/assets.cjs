@@ -119,5 +119,6 @@ async function navBar() {
   for (const s of ["today", "school", "gym", "food", "money", "talk-list2", "gym-live", "food-photo", "inbox", "calendar", "grades", "life"]) await frame(s);
   await card("list-good", "talk-list2", { left: 0, top: 808, width: 1170, height: 1724 });
   await card("list-bad", "talk-list", { left: 0, top: 1150, width: 1170, height: 1382 });
+  await card("food-photo", "food-photo", { left: 0, top: 1420, width: 1170, height: 880 });
   console.log("assets done");
 })().catch((e) => { console.error(e); process.exit(1); });
