@@ -246,21 +246,23 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const px = 8.9, py = 0.62, ph = 6.25;
   const pw = phone(s, "today", px, py, ph, "!!phone-main", { glow: true, glowName: "!!glow", glowT: 55 });
   const items = [
-    ["01", "What's left today", "A ring that fills as I finish things", 0.34],
+    ["01", "What's left today", "A ring that fills as I finish things", 0.315],
     ["02", "The class I'm in now", "From my real bell schedule", 0.475],
-    ["03", "Gym, up next", "Today's split and a tip from last time", 0.66],
+    ["03", "Gym, up next", "Today's split and a tip from last time", 0.74],
   ];
   items.forEach(([num, head, sub, fy], i) => {
-    const y = 2.05 + i * 1.5;
+    // Each row sits level with the part of the phone it's about, so the line runs straight.
+    const ty = py + ph * fy;
+    const y = ty - 0.2;
     const g = 1 + i;
     mono(s, num, { x: L, y: y + 0.06, w: 0.6, h: 0.3, fontSize: 12, color: TEAL, objectName: an(g) });
     text(s, head, { x: L + 0.7, y, w: 5, h: 0.42, fontSize: 22, fontFace: HEAD, objectName: an(g) });
     text(s, sub, { x: L + 0.7, y: y + 0.48, w: 5, h: 0.35, fontSize: 14, color: MUTED, objectName: an(g) });
-    // A thin leader line to the part of the phone it's about.
-    const ty = py + ph * fy;
-    const y1 = y + 0.2;
-    s.addShape(pres.shapes.LINE, { x: 6.3, y: Math.min(y1, ty), w: px + pw * 0.08 - 6.3, h: Math.abs(ty - y1) || 0.001, flipV: ty < y1, line: { color: HEX.teal, width: 0.75, transparency: 30 }, objectName: an(g, "wipe") });
-    s.addShape(pres.shapes.OVAL, { x: px + pw * 0.08 - 0.06, y: ty - 0.06, w: 0.12, h: 0.12, fill: { color: HEX.teal }, line: { color: HEX.teal, width: 0 }, objectName: an(g, "zoom") });
+    const lx = L + 0.7 + Math.min(5, head.length * 0.155) + 0.3;
+    const ex = px + pw * 0.08;
+    s.addShape(pres.shapes.LINE, { x: lx, y: ty, w: ex - lx, h: 0, line: { color: HEX.teal, width: 0.75, transparency: 45, dashType: "sysDot" }, objectName: an(g, "wipe") });
+    s.addShape(pres.shapes.OVAL, { x: ex - 0.13, y: ty - 0.13, w: 0.26, h: 0.26, fill: { color: HEX.teal, transparency: 75 }, line: { color: HEX.teal, width: 0 }, objectName: an(g, "zoom") });
+    s.addShape(pres.shapes.OVAL, { x: ex - 0.06, y: ty - 0.06, w: 0.12, h: 0.12, fill: { color: HEX.teal }, line: { color: HEX.teal, width: 0 }, objectName: an(g, "zoom") });
   });
   notes(s, `This is the home screen, called Today. It's what I see first.
   Number one: a ring showing what's left to do today. It fills up as I check things off.
@@ -437,20 +439,23 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 11. HARDEST BUG
 {
   const s = slide("CONTENT", "10 / HARDEST BUG", "The iPhone mic only worked once");
-  const x0 = 1.0, step = 1.05, y = 2.95;
+  const x0 = 1.0, step = 1.05, y = 2.5;
+  // What each try actually was.
+  const tries = [["mute tap", "sounds"], ["one shared", "recognizer"], ["long / short", "modes"], ["iPhone audio", "session"], ["no sounds", "after mic"], ["fresh hidden", "page"]].map((t) => t.join("\n"));
   hair(s, x0, y, step * 5, 0, an(1, "wipe"), "33405A");
   for (let i = 0; i < 6; i++) {
     const x = x0 + i * step;
     const ok = i === 5;
     s.addShape(pres.shapes.OVAL, { x: x - 0.11, y: y - 0.11, w: 0.22, h: 0.22, fill: { color: ok ? HEX.teal : HEX.panel }, line: { color: ok ? HEX.teal : HEX.red, width: 1 }, objectName: an(2 + i, "zoom") });
     mono(s, ok ? "FIX" : `TRY ${i + 1}`, { x: x - 0.5, y: y + 0.25, w: 1.0, h: 0.25, fontSize: 9.5, align: "center", color: ok ? TEAL : MUTED, objectName: an(2 + i, "fade") });
+    text(s, tries[i], { x: x - 0.52, y: y + 0.55, w: 1.04, h: 0.45, fontSize: 10.5, align: "center", color: ok ? INK : HEX.faint, objectName: an(2 + i, "fade") });
   }
   const col = (x, tag, head, body, color, g) => {
-    mono(s, tag, { x, y: 4.0, w: 2.7, h: 0.25, fontSize: 9.5, color, objectName: an(g) });
-    text(s, head, { x, y: 4.3, w: 2.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(g) });
-    text(s, body, { x, y: 4.75, w: 2.7, h: 1.6, fontSize: 13.5, color: MUTED, objectName: an(g) });
+    mono(s, tag, { x, y: 4.35, w: 2.7, h: 0.25, fontSize: 9.5, color, objectName: an(g) });
+    text(s, head, { x, y: 4.65, w: 2.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(g) });
+    text(s, body, { x, y: 5.1, w: 2.7, h: 1.3, fontSize: 13.5, color: MUTED, objectName: an(g) });
   };
-  hair(s, L, 3.8, 6.1, 0, an(8, "wipe"));
+  hair(s, L, 4.1, 6.1, 0, an(8, "wipe"));
   col(L, "TRIES 1–5", "Guessing", "Five different fixes based on guesses. None of them worked.", HEX.red, 8);
   col(L + 3.3, "TRY 6", "Measuring", "A tiny log showed the iPhone handed over a silent mic. Fix: a fresh hidden page each time.", TEAL, 9);
   hair(s, 7.55, 2.0, 0, 4.6, an(10, "fade"));
@@ -516,12 +521,17 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   mono(s, "THANK YOU", { x: L, y: 2.4, w: 5, h: 0.3, fontSize: 12, color: TEAL, objectName: an(1, "fade") });
   text(s, "Questions?", { x: L, y: 2.75, w: 7, h: 1.15, fontSize: 64, fontFace: HEAD, objectName: "!!hero-title" });
   text(s, "One app for my whole day. Built from scratch, made for me, $0.", { x: L, y: 4.05, w: 7, h: 0.5, fontSize: 18, color: MUTED, objectName: an(2) });
-  hair(s, L, 5.1, 5.6, 0, an(3, "wipe"));
-  mono(s, "ETHAN-S-PERSONAL-DASHBOARD.VERCEL.APP", { x: L, y: 5.3, w: 6, h: 0.25, fontSize: 11, color: INK, objectName: an(4, "fade") });
+  // The same numbers as the title slide, to close the loop.
+  hair(s, L, 4.95, 5.6, 0, an(3, "wipe"));
+  [["$0", "SPENT"], ["3 WEEKS", "TO BUILD"], [String(COMMITS), "COMMITS"]].forEach(([v, l], i) => {
+    text(s, v, { x: L + i * 1.95, y: 5.15, w: 1.9, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(4 + i) });
+    mono(s, l, { x: L + i * 1.95, y: 5.57, w: 1.9, h: 0.25, fontSize: 9.5, objectName: an(4 + i) });
+  });
+  mono(s, "ETHAN-S-PERSONAL-DASHBOARD.VERCEL.APP", { x: L, y: 6.45, w: 6, h: 0.25, fontSize: 11, color: TEAL, objectName: an(7, "fade") });
   s.addImage({ path: A("glow.png"), x: 8.1, y: 0.95, w: 5.0, h: 5.0, transparency: 50, objectName: "!!glow" });
-  panel(s, 9.05, 1.85, 3.1, 3.55, an(5, "zoom"), { fill: "FFFFFF", fillT: 0, line: "FFFFFF", r: 0.12 });
-  s.addImage({ path: A("qr2.png"), x: 9.3, y: 2.1, w: 2.6, h: 2.6, objectName: an(5, "zoom"), altText: "QR code to the live site" });
-  mono(s, "SCAN TO TRY IT", { x: 9.05, y: 4.88, w: 3.1, h: 0.25, fontSize: 10, color: "05070D", align: "center", objectName: an(5, "zoom") });
+  panel(s, 9.05, 1.85, 3.1, 3.55, an(8, "zoom"), { fill: "FFFFFF", fillT: 0, line: "FFFFFF", r: 0.12 });
+  s.addImage({ path: A("qr2.png"), x: 9.3, y: 2.1, w: 2.6, h: 2.6, objectName: an(8, "zoom"), altText: "QR code to the live site" });
+  mono(s, "SCAN TO TRY IT", { x: 9.05, y: 4.88, w: 3.1, h: 0.25, fontSize: 10, color: "05070D", align: "center", objectName: an(8, "zoom") });
   notes(s, `That's my dashboard: one app for school, work, the gym, food and money that I can just talk to. Built from scratch, made for me, for zero dollars.
   The QR code opens the live site. Thank you! Any questions?`);
 }
