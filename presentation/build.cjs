@@ -487,29 +487,31 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     items.forEach(([head, sub, tag, tone], i) => {
       const y = 2.4 + i * 1.08;
       const g = g0 + 1 + i;
-      text(s, head, { x, y: y + 0.2, w: w - 1.5, h: 0.38, fontSize: 18, fontFace: HEAD, objectName: an(g) });
+      text(s, head, { x, y: y + 0.2, w: w - 1.0, h: 0.36, fontSize: 17, fontFace: HEAD, objectName: an(g) });
       // A small status tag on the right of each row.
       const tw = 0.16 + tag.length * 0.085;
       const col = { teal: HEX.teal, amber: "FFB547", grey: HEX.muted }[tone];
       s.addText(tag, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x: x + w - tw, y: y + 0.24, w: tw, h: 0.27, rectRadius: 0.135, fill: { color: col, transparency: 86 }, line: { color: col, width: 0.75, transparency: 30 }, fontFace: MONO, fontSize: 8.5, charSpacing: 1, color: col, align: "center", valign: "middle", margin: 0, objectName: an(g, "zoom") });
-      text(s, sub, { x, y: y + 0.6, w, h: 0.3, fontSize: 13, color: MUTED, objectName: an(g) });
+      text(s, sub, { x, y: y + 0.58, w, h: 0.45, fontSize: 12.5, color: MUTED, objectName: an(g) });
       hair(s, x, y + 1.08, w, 0, an(g, "wipe"));
     });
   };
-  list(L, 5.6, "STILL IMPROVING", [
-    ["Long lists with commas", "Found while making this deck, fixed with 1,201 new tests", "FIXED", "teal"],
-    ["Photo guesses on mixed plates", "That's why I always check before saving", "CHECK", "grey"],
-    ["The first photo is slow", "The AI model downloads once, then it's quick", "ONCE", "grey"],
-    ["My “Log It” iPhone Shortcut", "The guide is written; I still need to set it up", "TO DO", "amber"],
+  list(L, 3.95, "STILL IMPROVING", [
+    ["Long comma lists", "Found while making this deck, fixed with 1,201 new tests", "FIXED", "teal"],
+    ["Mixed-plate photos", "Guesses can be off, so I always check before saving", "CHECK", "grey"],
+    ["First photo is slow", "The AI model downloads once, then it's quick", "ONCE", "grey"],
+    ["“Log It” Shortcut", "The guide is written; I still need to set it up", "TO DO", "amber"],
   ], 1);
-  list(7.05, R - 7.05, "NEXT", [
+  // My Life screen: levels and XP are already there, rewards build on them.
+  phone(s, "life", 9.55, 0.62, 6.25, an(10, "float"), { glow: true, glowName: an(0, "fade"), glowT: 55 });
+  list(5.05, 3.95, "NEXT", [
     ["Friends + leaderboards", "School-wide challenges, live rankings", "PHASE 5", "teal"],
     ["Work email", "Sort my PRMI inbox, once IT says OK", "WAITING", "amber"],
     ["Rewards + budgets", "Coins for a wishlist, monthly budgets", "LATER", "grey"],
   ], 6);
   notes(s, `It's not perfect yet, and it keeps getting better. While making this presentation I found that a long list separated by commas got merged into the wrong items. We fixed it the same week and added 1,201 new tests, so now it gets all four.
   Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.
-  Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets.`);
+  Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets. On the right is my Life screen: habits, levels and XP are already there, and rewards will build on top of them.`);
 }
 
 // 13. THANK YOU

@@ -65,7 +65,7 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 10. Three weeks of building
 
-Some numbers. 149 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+Some numbers. 150 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
 About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
@@ -80,7 +80,7 @@ The biggest lesson of the whole project: when you're stuck, stop guessing and me
 
 It's not perfect yet, and it keeps getting better. While making this presentation I found that a long list separated by commas got merged into the wrong items. We fixed it the same week and added 1,201 new tests, so now it gets all four.
 Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.
-Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets.
+Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets. On the right is my Life screen: habits, levels and XP are already there, and rewards will build on top of them.
 
 ## 13. Questions?
 
