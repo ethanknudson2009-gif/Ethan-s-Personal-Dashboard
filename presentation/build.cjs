@@ -64,7 +64,7 @@ pres.defineSlideMaster({
     { placeholder: { options: { name: "label", type: "body", x: L, y: 0.5, w: 9, h: 0.3, fontFace: MONO, fontSize: 12, color: TEAL, charSpacing: 1, margin: 0, valign: "bottom" }, text: "" } },
     { placeholder: { options: { name: "title", type: "title", x: L, y: 0.85, w: R - L, h: 0.75, fontSize: 32, color: INK, margin: 0, valign: "top", align: "left" }, text: "" } },
   ],
-  slideNumber: { x: R - 1.1, y: 7.06, w: 0.62, h: 0.25, fontFace: MONO, fontSize: 9, color: "5B6579", align: "right" },
+  slideNumber: { x: R - 1.04, y: 7.06, w: 0.62, h: 0.25, fontFace: MONO, fontSize: 9, color: "5B6579", align: "right" },
 });
 pres.defineSlideMaster({ title: "HERO", background: { path: A("bg-hero.png") } });
 
@@ -188,34 +188,47 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 {
   const s = slide("CONTENT", "03 / ROADMAP", "Three weeks, start to now");
   const steps = [
-    ["NOV 10", "Plan", "brainstorm, research,\nthe rules"],
-    ["NOV 17", "Foundation", "Today, classes,\ncalendar, login"],
-    ["NOV 18–19", "Talk + Claude", "mic, review inbox,\nconnector, money"],
-    ["NOV 22–23", "Gym + voice", "exercise library,\ncoach, mic tests"],
-    ["NOV 24–30", "Food", "calorie tracker,\nphotos, barcodes"],
-    ["NEXT", "Social", "friends,\nleaderboards"],
+    ["NOV 10", "Plan", "brainstorm, research,\nthe rules", null, ["2026-11-10", "2026-11-16"]],
+    ["NOV 17", "Foundation", "Today, classes,\ncalendar, login", "calendar", ["2026-11-17", "2026-11-17"]],
+    ["NOV 18–21", "Talk + Claude", "mic, review inbox,\nconnector, money", "inbox", ["2026-11-18", "2026-11-21"]],
+    ["NOV 22–23", "Gym + voice", "exercise library,\ncoach, mic tests", "gym-live", ["2026-11-22", "2026-11-23"]],
+    ["NOV 24–30", "Food", "calorie tracker,\nphotos, barcodes", "food", ["2026-11-24", "2026-11-30"]],
+    ["NEXT", "Social", "friends,\nleaderboards", null, null],
   ];
-  const x0 = 0.95, step = 2.12, y = 3.75;
-  hair(s, x0, y, step * 5, 0, an(1, "wipe"), "33405A");
-  steps.forEach(([d, name, sub], i) => {
+  const x0 = 0.95, step = 2.1, y = 2.42;
+  const ph = 2.75, pw = ph / PHONE, py = 3.98;
+  // Done part of the line is teal; what's next is dashed.
+  s.addShape(pres.shapes.LINE, { x: x0, y, w: step * 4, h: 0, line: { color: HEX.teal, width: 1.25, transparency: 35 }, objectName: an(1, "wipe") });
+  s.addShape(pres.shapes.LINE, { x: x0 + step * 4, y, w: step, h: 0, line: { color: "33405A", width: 1.25, dashType: "dash" }, objectName: an(1, "wipe") });
+  steps.forEach(([d, name, sub, shot, range], i) => {
     const x = x0 + i * step;
+    const tx = x - 0.09;
     const g = 2 + i;
-    const next = i === steps.length - 1;
+    const next = !range;
+    if (i === 4) s.addShape(pres.shapes.OVAL, { x: x - 0.2, y: y - 0.2, w: 0.4, h: 0.4, fill: { color: HEX.teal, transparency: 82 }, line: { color: HEX.teal, width: 0.75, transparency: 50 }, objectName: an(g, "zoom") });
     s.addShape(pres.shapes.OVAL, { x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18, fill: { color: next ? HEX.panel : HEX.teal }, line: { color: HEX.teal, width: 1 }, objectName: an(g, "zoom") });
-    mono(s, d, { x: x - 0.09, y: y - 0.62, w: 2, h: 0.25, fontSize: 10, color: next ? MUTED : TEAL, objectName: an(g) });
-    text(s, name, { x: x - 0.09, y: y + 0.35, w: 2.05, h: 0.4, fontSize: 19, fontFace: HEAD, color: next ? MUTED : INK, objectName: an(g) });
-    text(s, sub, { x: x - 0.09, y: y + 0.8, w: 2.05, h: 0.7, fontSize: 12.5, color: MUTED, objectName: an(g) });
-    // Commits in that phase, as a thin bar (40 commits = 1.8 in).
-    const commits = [between("2026-11-10", "2026-11-16"), between("2026-11-17", "2026-11-17"), between("2026-11-18", "2026-11-21"), between("2026-11-22", "2026-11-23"), between("2026-11-24", "2026-11-30"), null][i];
-    if (commits) {
-      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.09, y: y + 1.75, w: Math.max(0.04, (commits / 40) * 1.8), h: 0.06, fill: { color: HEX.teal, transparency: 15 }, line: { color: HEX.teal, width: 0 }, objectName: an(8 + i, "wipe") });
-      mono(s, `${commits} COMMITS`, { x: x - 0.09, y: y + 1.92, w: 1.9, h: 0.22, fontSize: 9, objectName: an(8 + i, "fade") });
+    mono(s, i === 4 ? `${d}  ·  NOW` : d, { x: tx, y: y - 0.5, w: 2, h: 0.25, fontSize: 10, color: next ? MUTED : TEAL, objectName: an(g) });
+    text(s, name, { x: tx, y: y + 0.28, w: 2.05, h: 0.4, fontSize: 19, fontFace: HEAD, color: next ? MUTED : INK, objectName: an(g) });
+    text(s, sub, { x: tx, y: y + 0.7, w: 2.05, h: 0.5, fontSize: 12, color: MUTED, objectName: an(g) });
+    if (range) mono(s, `${between(...range)} COMMITS`, { x: tx, y: y + 1.24, w: 1.9, h: 0.22, fontSize: 9, color: HEX.faint, objectName: an(g, "fade") });
+    const v = 8 + i; // the screens come in after the timeline
+    if (shot) {
+      phone(s, shot, tx, py, ph, an(v));
+    } else if (!next) {
+      // Plan: the docs we wrote before any code.
+      panel(s, tx, py, pw, ph, an(v), { r: 0.16 });
+      mono(s, "docs/", { x: tx + 0.14, y: py + 0.2, w: pw - 0.2, h: 0.2, fontSize: 8.5, color: TEAL, objectName: an(v) });
+      ["brainstorm", "apps", "repos", "iphone + ai", "rules", "roadmap", "architecture", "schedule", "design"].forEach((f, k) =>
+        mono(s, `0${k + 1} ${f}`, { x: tx + 0.14, y: py + 0.5 + k * 0.235, w: pw - 0.2, h: 0.2, fontSize: 8, charSpacing: 0, objectName: an(v) }));
+    } else {
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: tx, y: py, w: pw, h: ph, rectRadius: 0.16, fill: { color: HEX.panel, transparency: 60 }, line: { color: "33405A", width: 1, dashType: "dash" }, objectName: an(v) });
+      mono(s, "SOON", { x: tx, y: py + ph / 2 - 0.12, w: pw, h: 0.24, fontSize: 10, align: "center", objectName: an(v) });
     }
   });
-  notes(s, `Here's the timeline. On November 10th we planned: what I wanted, research on other apps, and the rules.
+  notes(s, `Here's the timeline. On November 10th we planned: what I wanted, research on other apps, and the rules. That's the docs folder on the left, written before any code.
   November 17th was the biggest building day: the Today screen, classes, calendar and login.
   Next came the mic, the review Inbox, the Claude connector and money. Then we rebuilt the gym and stress-tested how the app understands my voice.
-  The last week was all food: a full calorie tracker with photos and barcodes. Next up is the social part: friends and leaderboards.`);
+  This last week was all food: a full calorie tracker with photos and barcodes. Under each step is a real screen from that week. Next up is the social part: friends and leaderboards.`);
 }
 
 // 5. TODAY
@@ -338,26 +351,26 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 {
   const s = slide("CONTENT", "08 / PERSONALIZED", "Built around my life, not a template");
   const cells = [
-    ["CLASSES", "My 8 real classes", "World History to AutoCAD, each in its own color"],
+    ["CLASSES", "My 8 real classes", "World History to AutoCAD, with real grades"],
     ["WORK", "PRMI and Mike", "Knows LE, VOE, pre-approval and “primary”"],
     ["GYM", "My 4-day split", "Chest → back → legs → shoulders, plus a coach"],
     ["VOICE", "How I actually talk", "“tricep school crusher” → skull crushers"],
     ["TIME", "Arizona time", "No daylight-saving mix-ups"],
     ["FOOD", "My usual breakfast", "One tap, every morning"],
   ];
-  const cw = (R - L) / 3, top = 2.0, rh = 2.2;
-  hair(s, L, top, R - L, 0, an(1, "wipe"));
-  hair(s, L, top + rh, R - L, 0, an(4, "wipe"));
-  hair(s, L, top + rh * 2, R - L, 0, an(7, "wipe"));
-  [1, 2].forEach((k) => hair(s, L + cw * k, top, 0, rh * 2, an(1, "fade")));
+  // 2 x 3 grid on the left, the real Grades screen (my classes) on the right.
+  const gw = 7.6, cw = gw / 2, top = 1.95, rh = 1.6;
+  [0, 1, 2, 3].forEach((k) => hair(s, L, top + rh * k, gw, 0, an(1 + k * 2, "wipe")));
+  hair(s, L + cw, top, 0, rh * 3, an(1, "fade"));
   cells.forEach(([tag, head, sub], i) => {
-    const x = L + (i % 3) * cw + (i % 3 === 0 ? 0 : 0.35);
-    const y = top + Math.floor(i / 3) * rh + 0.35;
+    const x = L + (i % 2) * cw + (i % 2 ? 0.35 : 0);
+    const y = top + Math.floor(i / 2) * rh + 0.26;
     const g = 1 + i;
-    mono(s, tag, { x, y, w: cw - 0.6, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(g) });
-    text(s, head, { x, y: y + 0.4, w: cw - 0.6, h: 0.45, fontSize: 21, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x, y: y + 0.92, w: cw - 0.6, h: 0.6, fontSize: 13.5, color: MUTED, objectName: an(g) });
+    mono(s, tag, { x, y, w: cw - 0.5, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(g) });
+    text(s, head, { x, y: y + 0.3, w: cw - 0.5, h: 0.42, fontSize: 20, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x, y: y + 0.76, w: cw - 0.5, h: 0.5, fontSize: 13, color: MUTED, objectName: an(g) });
   });
+  phone(s, "grades", 9.35, 0.62, 6.25, an(8), { glow: true, glowName: an(0, "fade"), glowT: 55 });
   notes(s, `This is what makes it mine instead of a generic app.
   It has my eight real classes. It knows my job at PRMI, my loan officer Mike, and loan words like LE and VOE. It follows my exact gym split.
   It understands how I talk. When the iPhone mic heard "tricep school crusher," we taught it that I meant skull crushers.
@@ -412,8 +425,22 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   col(L, "TRIES 1–5", "Guessing", "Five different fixes based on guesses. None of them worked.", HEX.red, 8);
   col(L + 3.3, "TRY 6", "Measuring", "A tiny log showed the iPhone handed over a silent mic. Fix: a fresh hidden page each time.", TEAL, 9);
   hair(s, 7.55, 2.0, 0, 4.6, an(10, "fade"));
-  text(s, [{ text: "Stop guessing.", options: { color: MUTED, breakLine: true } }, { text: "Measure.", options: { color: TEAL } }], { x: 8.05, y: 2.85, w: 4.6, h: 1.8, fontSize: 44, fontFace: HEAD, objectName: an(10) });
-  mono(s, "FIXED NOV 24", { x: 8.05, y: 4.85, w: 3, h: 0.25, fontSize: 10.5, objectName: an(11, "fade") });
+  text(s, [{ text: "Stop guessing.", options: { color: MUTED, breakLine: true } }, { text: "Measure.", options: { color: TEAL } }], { x: 8.05, y: 1.95, w: 4.6, h: 1.6, fontSize: 42, fontFace: HEAD, objectName: an(10) });
+  // What the little log looked like (timings and errors only, never my words).
+  const lx = 8.05, lw = R - lx, ly = 3.85;
+  panel(s, lx, ly, lw, 2.25, an(11));
+  mono(s, "[mic] LOG  ·  NO WORDS, JUST EVENTS", { x: lx + 0.25, y: ly + 0.2, w: lw - 0.5, h: 0.22, fontSize: 8.5, color: HEX.faint, objectName: an(11) });
+  [
+    ["listen 1", "words ✓", INK],
+    ["listen 2", "error: audio-capture", HEX.red],
+    ["listen 3", "error: audio-capture", HEX.red],
+    ["fresh page", "words ✓", TEAL],
+  ].forEach(([a, b, c], i) => {
+    const y = ly + 0.58 + i * 0.38;
+    mono(s, `›  ${a}`, { x: lx + 0.25, y, w: 1.8, h: 0.25, fontSize: 11, color: MUTED, charSpacing: 0, objectName: an(12 + i, "wipe") });
+    mono(s, b, { x: lx + 2.0, y, w: lw - 2.2, h: 0.25, fontSize: 11, color: c, charSpacing: 0, objectName: an(12 + i, "wipe") });
+  });
+  mono(s, "FIXED NOV 24", { x: lx, y: 6.35, w: 3, h: 0.25, fontSize: 10.5, color: TEAL, objectName: an(16, "fade") });
   notes(s, `The hardest bug: the mic on my iPhone worked the first time I opened the app, and then never again.
   We tried five different fixes based on guesses, and none of them worked.
   So we stopped guessing. We made the phone send a tiny log of what the mic was doing, only timings, never my words. The log showed the iPhone was handing the page a silent microphone. The fix was to do every listen in a brand-new hidden page that gets thrown away afterward. It's been fixed since November 24th.
@@ -426,24 +453,28 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const list = (x, w, tag, items, g0) => {
     mono(s, tag, { x, y: 2.0, w, h: 0.25, fontSize: 10, color: TEAL, objectName: an(g0, "fade") });
     hair(s, x, 2.4, w, 0, an(g0, "wipe"));
-    items.forEach(([head, sub], i) => {
+    items.forEach(([head, sub, tag, tone], i) => {
       const y = 2.4 + i * 1.08;
       const g = g0 + 1 + i;
-      text(s, head, { x, y: y + 0.2, w, h: 0.38, fontSize: 18, fontFace: HEAD, objectName: an(g) });
+      text(s, head, { x, y: y + 0.2, w: w - 1.5, h: 0.38, fontSize: 18, fontFace: HEAD, objectName: an(g) });
+      // A small status tag on the right of each row.
+      const tw = 0.16 + tag.length * 0.085;
+      const col = { teal: HEX.teal, amber: "FFB547", grey: HEX.muted }[tone];
+      s.addText(tag, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x: x + w - tw, y: y + 0.24, w: tw, h: 0.27, rectRadius: 0.135, fill: { color: col, transparency: 86 }, line: { color: col, width: 0.75, transparency: 30 }, fontFace: MONO, fontSize: 8.5, charSpacing: 1, color: col, align: "center", valign: "middle", margin: 0, objectName: an(g, "zoom") });
       text(s, sub, { x, y: y + 0.6, w, h: 0.3, fontSize: 13, color: MUTED, objectName: an(g) });
       hair(s, x, y + 1.08, w, 0, an(g, "wipe"));
     });
   };
   list(L, 5.6, "STILL IMPROVING", [
-    ["Long lists with commas: fixed", "Found while making this deck, fixed with 1,201 new tests"],
-    ["Photo guesses on mixed plates", "That's why I always check before saving"],
-    ["The first photo is slow", "The AI model downloads once, then it's quick"],
-    ["My “Log It” iPhone Shortcut", "The guide is written; I still need to set it up"],
+    ["Long lists with commas", "Found while making this deck, fixed with 1,201 new tests", "FIXED", "teal"],
+    ["Photo guesses on mixed plates", "That's why I always check before saving", "CHECK", "grey"],
+    ["The first photo is slow", "The AI model downloads once, then it's quick", "ONCE", "grey"],
+    ["My “Log It” iPhone Shortcut", "The guide is written; I still need to set it up", "TO DO", "amber"],
   ], 1);
   list(7.05, R - 7.05, "NEXT", [
-    ["Friends + leaderboards", "School-wide challenges, live rankings"],
-    ["Work email", "Sort my PRMI inbox, once IT says OK"],
-    ["Rewards + budgets", "Coins for a wishlist, monthly budgets"],
+    ["Friends + leaderboards", "School-wide challenges, live rankings", "PHASE 5", "teal"],
+    ["Work email", "Sort my PRMI inbox, once IT says OK", "WAITING", "amber"],
+    ["Rewards + budgets", "Coins for a wishlist, monthly budgets", "LATER", "grey"],
   ], 6);
   notes(s, `It's not perfect yet, and it keeps getting better. While making this presentation I found that a long list separated by commas got merged into the wrong items. We fixed it the same week and added 1,201 new tests, so now it gets all four.
   Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.

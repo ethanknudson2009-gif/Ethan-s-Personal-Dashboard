@@ -21,10 +21,10 @@ On the right is the stack. The website is Next.js, hosted free on Vercel. Data l
 
 ## 4. Three weeks, start to now
 
-Here's the timeline. On November 10th we planned: what I wanted, research on other apps, and the rules.
+Here's the timeline. On November 10th we planned: what I wanted, research on other apps, and the rules. That's the docs folder on the left, written before any code.
 November 17th was the biggest building day: the Today screen, classes, calendar and login.
 Next came the mic, the review Inbox, the Claude connector and money. Then we rebuilt the gym and stress-tested how the app understands my voice.
-The last week was all food: a full calorie tracker with photos and barcodes. Next up is the social part: friends and leaderboards.
+This last week was all food: a full calorie tracker with photos and barcodes. Under each step is a real screen from that week. Next up is the social part: friends and leaderboards.
 
 ## 5. Today: what needs me, at a glance
 
@@ -64,7 +64,7 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 10. Three weeks of building
 
-Some numbers. 144 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+Some numbers. 145 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
 About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
