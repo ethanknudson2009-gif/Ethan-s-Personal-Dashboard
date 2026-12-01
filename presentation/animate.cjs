@@ -12,7 +12,7 @@
 const fs = require("fs");
 const JSZip = require("jszip");
 
-const STEP_MS = 190; // gap between groups
+const STEP_MS = 140; // gap between groups
 const START_MS = 150; // wait after the slide transition
 
 let id = 0;
@@ -26,7 +26,7 @@ const move = (spid, attr, from, to, dur) =>
 /** PowerPoint's own preset numbers, so the Animation pane shows real names. */
 const EFFECTS = {
   fade: { preset: 10, sub: 0, body: (s) => fx(s, "fade", 700) },
-  float: { preset: 42, sub: 0, body: (s) => fx(s, "fade", 800) + move(s, "ppt_x", "#ppt_x", "#ppt_x", 800) + move(s, "ppt_y", "#ppt_y+0.06", "#ppt_y", 800) },
+  float: { preset: 42, sub: 0, body: (s) => fx(s, "fade", 800) + move(s, "ppt_x", "#ppt_x", "#ppt_x", 800) + move(s, "ppt_y", "#ppt_y+0.03", "#ppt_y", 800) },
   zoom: { preset: 53, sub: 16, body: (s) => move(s, "ppt_w", "0", "#ppt_w", 550) + move(s, "ppt_h", "0", "#ppt_h", 550) + fx(s, "fade", 550) },
   wipe: { preset: 22, sub: 8, body: (s) => fx(s, "wipe(left)", 700) },
 };
@@ -55,7 +55,7 @@ function timing(items) {
 const MORPH =
   `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">` +
   `<mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">` +
-  `<p:transition xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" spd="slow" p14:dur="1300"><p159:morph option="byObject"/></p:transition>` +
+  `<p:transition xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" spd="slow" p14:dur="1000"><p159:morph option="byObject"/></p:transition>` +
   `</mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`;
 
 async function animate(file) {

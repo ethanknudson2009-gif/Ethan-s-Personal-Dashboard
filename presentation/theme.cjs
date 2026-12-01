@@ -7,14 +7,14 @@ const fs = require("fs");
 const JSZip = require("jszip");
 
 const THEME = {
-  name: "Dashboard Neon",
-  headFontFace: "Bahnschrift",
+  name: "Dashboard Pro",
+  headFontFace: "Segoe UI Semibold",
   bodyFontFace: "Segoe UI",
   colors: {
-    dk1: "070B14", // navy background
-    lt1: "E8EEF9", // ink (text)
-    dk2: "0F1625", // card surface
-    lt2: "8494B0", // muted text
+    dk1: "05070D", // near-black background
+    lt1: "F2F5FA", // ink (text)
+    dk2: "0B1020", // card surface
+    lt2: "8A94A8", // muted text
     accent1: "2EE6C9", // neon teal
     accent2: "5B8CFF", // electric blue
     accent3: "FFB547", // amber (work, food)

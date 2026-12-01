@@ -1,10 +1,11 @@
 /**
- * Builds the class presentation: dashboard.pptx
- *   node assets.cjs   (once, makes the phone frames, glows and icons)
- *   node build.cjs    (writes the deck, then adds the theme and animations)
+ * Builds the class presentation: dashboard.pptx (13 slides, about 10 minutes).
+ *   node assets.cjs   (once: background, phone frames, shadows)
+ *   node build.cjs     (writes the deck, then adds the theme and animations)
  *
- * The look copies our own app (docs/09): dark navy, glowing teal, small
- * spaced-out "eyebrow" labels over big titles, rounded glowing cards.
+ * Look: near-black with a faint blueprint grid, one accent color (the app's
+ * neon teal), hairline lines instead of boxes, small numbered labels in a
+ * code font (Consolas), Segoe UI Semibold titles and Light numbers.
  * Speaker notes ("note cards") are on every slide.
  */
 const path = require("path");
@@ -23,137 +24,76 @@ pres.subject = "Class project: a personal dashboard built with Claude Code";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 
 const C = pres.SchemeColor;
-// Our dark theme: dk1 is the navy background, lt1 is the ink (text) color.
+// Dark theme: dk1 is the background, lt1 is the text color.
 const INK = C.background1;
-const NAVY = C.text1;
-const SURFACE = C.text2;
 const MUTED = C.background2;
+const PANEL = C.text2;
 const TEAL = C.accent1;
-const BLUE = C.accent2;
-const AMBER = C.accent3;
-const CORAL = C.accent4;
-const GREEN = C.accent5;
-const VIOLET = C.accent6;
-const HEX = { line: "1F2B44", raised: "151E31", faint: "56647F", pink: "F472B6", red: "FF4D6D", teal: "2EE6C9", ink: "E8EEF9", muted: "8494B0" };
-const HEAD = "+mj-lt"; // theme heading font (Bahnschrift)
+const HEX = { line: "222B3D", faint: "5B6579", red: "FF4D6D", teal: "2EE6C9", ink: "F2F5FA", muted: "8A94A8", panel: "0B1020" };
+const HEAD = THEME.headFontFace;
+const MONO = "Consolas";
+const LIGHT = "Segoe UI Light";
 const W = 13.333;
-const H = 7.5;
-const PHONE = 1406 / 634; // phone frame height / width
+const L = 0.7; // left margin
+const R = W - 0.7; // right edge
+const PHONE = 1400 / 628; // frame height / width
+const TOTAL = 13;
 
 // ---------- layouts ----------
+const footer = [
+  { line: { x: L, y: 7.0, w: R - L, h: 0, line: { color: HEX.line, width: 0.75 } } },
+  { text: { text: "MY DASHBOARD  ·  ETHAN KNUDSON", options: { x: L, y: 7.06, w: 6, h: 0.25, fontFace: MONO, fontSize: 9, color: HEX.faint, charSpacing: 1, margin: 0 } } },
+  { text: { text: `/ ${TOTAL}`, options: { x: R - 0.42, y: 7.06, w: 0.42, h: 0.25, fontFace: MONO, fontSize: 9, color: HEX.faint, align: "left", margin: 0 } } },
+];
 pres.defineSlideMaster({
   title: "CONTENT",
-  background: { color: "070B14" },
+  background: { path: A("bg.png") },
   objects: [
-    { placeholder: { options: { name: "eyebrow", type: "body", x: 0.75, y: 0.5, w: 9, h: 0.36, fontSize: 13, bold: true, color: TEAL, charSpacing: 4, margin: 0, valign: "bottom" }, text: "" } },
-    { placeholder: { options: { name: "title", type: "title", x: 0.75, y: 0.86, w: 11.8, h: 0.9, fontSize: 38, bold: true, color: INK, margin: 0, valign: "top", align: "left" }, text: "" } },
+    ...footer,
+    { placeholder: { options: { name: "label", type: "body", x: L, y: 0.5, w: 9, h: 0.3, fontFace: MONO, fontSize: 12, color: TEAL, charSpacing: 1, margin: 0, valign: "bottom" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: L, y: 0.85, w: R - L, h: 0.75, fontSize: 32, color: INK, margin: 0, valign: "top", align: "left" }, text: "" } },
   ],
-  slideNumber: { x: 12.35, y: 6.95, w: 0.6, h: 0.3, color: "56647F", fontSize: 10, align: "right" },
+  slideNumber: { x: R - 1.1, y: 7.06, w: 0.62, h: 0.25, fontFace: MONO, fontSize: 9, color: "5B6579", align: "right" },
 });
-pres.defineSlideMaster({
-  title: "STAGE",
-  background: { color: "070B14" },
-  slideNumber: { x: 12.35, y: 6.95, w: 0.6, h: 0.3, color: "56647F", fontSize: 10, align: "right" },
-});
+pres.defineSlideMaster({ title: "HERO", background: { path: A("bg-hero.png") } });
 
 // ---------- helpers ----------
 let n = 0;
 /** Name for an object that animates in. Same group = appears together. */
 const an = (group, kind = "float") => `anim-${group}-${kind}-${++n}`;
 
-const ORB_SIZE = { s: 5, m: 7, l: 9.5 };
-/** Background: faint dot grid + two glowing light blobs that drift between slides (Morph). */
-function stage(s, a, b) {
-  s.addImage({ path: A("dots.png"), x: 0, y: 0, w: W, h: H, transparency: 88, objectName: "!!dots" });
-  for (const [i, o] of [a, b].entries()) {
-    if (!o) continue;
-    const size = ORB_SIZE[o.size ?? "m"];
-    s.addImage({ path: A(`orb-${o.c}.png`), x: o.x - size / 2, y: o.y - size / 2, w: size, h: size, transparency: o.t ?? 55, objectName: i === 0 ? "!!orbA" : "!!orbB" });
-  }
-}
-
-function slide(layout, section, eyebrow, title, orbs) {
-  const s = pres.addSlide({ masterName: layout, sectionTitle: section });
-  stage(s, ...(orbs ?? []));
-  if (eyebrow) s.addText(eyebrow.toUpperCase(), { placeholder: "eyebrow" });
+function slide(layout, label, title) {
+  const s = pres.addSlide({ masterName: layout });
+  if (label) s.addText(label, { placeholder: "label" });
   if (title) s.addText(title, { placeholder: "title" });
   return s;
 }
 
-/** A phone screenshot. h = height in inches. */
-function phone(s, shot, x, y, h, name, rotate = 0) {
-  const w = h / PHONE;
-  s.addImage({ path: A(`phone-${shot}.png`), x, y, w, h, rotate, objectName: name, altText: `App screen: ${shot}` });
-  return w;
-}
-
 function text(s, t, o) {
-  s.addText(t, { isTextBox: true, margin: 0, color: INK, fontSize: 18, valign: "top", ...o });
+  s.addText(t, { isTextBox: true, margin: 0, color: INK, fontSize: 16, valign: "top", ...o });
+}
+const mono = (s, t, o) => text(s, t, { fontFace: MONO, fontSize: 10.5, color: MUTED, charSpacing: 1, ...o });
+
+function hair(s, x, y, w, h, name, color = HEX.line) {
+  s.addShape(pres.shapes.LINE, { x, y, w, h, line: { color, width: 0.75 }, objectName: name });
 }
 
-/** A rounded glowing card (optionally holding text). */
-function card(s, x, y, w, h, o = {}) {
-  const color = o.color ?? HEX.line;
-  s.addText(o.text ?? "", {
-    isTextBox: true,
-    shape: pres.shapes.ROUNDED_RECTANGLE,
-    x, y, w, h,
-    rectRadius: o.radius ?? 0.18,
-    fill: { color: o.fill ?? SURFACE, transparency: o.fillT ?? 8 },
-    line: { color, width: o.lineW ?? 1.25, transparency: o.lineT ?? 0, dashType: o.dash ?? "solid" },
-    margin: o.margin ?? [16, 16, 12, 12], // pptxgenjs order: left, right, bottom, top (points)
-    valign: o.valign ?? "top",
-    align: o.align ?? "left",
-    fontSize: o.fontSize ?? 16,
-    bold: o.bold,
-    color: o.ink ?? INK,
-    objectName: o.name,
-    paraSpaceAfter: o.paraSpaceAfter,
+function panel(s, x, y, w, h, name, o = {}) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x, y, w, h, rectRadius: o.r ?? 0.08,
+    fill: { color: o.fill ?? PANEL, transparency: o.fillT ?? 15 },
+    line: { color: o.line ?? HEX.line, width: 0.75 },
+    objectName: name,
   });
 }
 
-function icon(s, name, x, y, size, objectName) {
-  s.addImage({ path: A(`icon-${name}.png`), x, y, w: size, h: size, objectName, altText: `${name} icon` });
-}
-
-/** Icon in a soft colored circle (the deck's repeated motif). */
-function badge(s, name, x, y, size, color, group) {
-  s.addShape(pres.shapes.OVAL, { x, y, w: size, h: size, fill: { color, transparency: 84 }, line: { color, width: 1, transparency: 45 }, objectName: an(group, "zoom") });
-  icon(s, name, x + size * 0.22, y + size * 0.22, size * 0.56, an(group, "zoom"));
-}
-
-/** Width of a tag pill for its text (12 pt bold, spaced letters). */
-const tagW = (t) => 0.4 + t.length * 0.132;
-
-/** A small tag like the app's "→ GYM". Returns its width. */
-function tag(s, t, x, y, color, group, w) {
-  w = Math.max(w ?? 0, tagW(t));
-  s.addText(t, {
-    isTextBox: true,
-    shape: pres.shapes.ROUNDED_RECTANGLE,
-    x, y, w, h: 0.36,
-    rectRadius: 0.18,
-    fill: { color, transparency: 82 },
-    line: { color, width: 1, transparency: 30 },
-    fontSize: 12, bold: true, color, charSpacing: 2, align: "center", valign: "middle", margin: 0,
-    objectName: an(group),
-  });
+/** A phone screenshot with a soft shadow (and optional teal light) behind it. */
+function phone(s, shot, x, y, h, name, o = {}) {
+  const w = h / PHONE;
+  if (o.glow) s.addImage({ path: A("glow.png"), x: x + w / 2 - h * 0.55, y: y + h / 2 - h * 0.55, w: h * 1.1, h: h * 1.1, transparency: o.glowT ?? 40, objectName: o.glowName ?? an(0, "fade") });
+  s.addImage({ path: A("shadow.png"), x: x - w * 0.5, y: y - h * 0.08, w: w * 2, h: h * 1.25, transparency: 20, objectName: name.startsWith("anim-") ? an(Number(name.split("-")[1]), "fade") : `${name}-shadow` });
+  s.addImage({ path: A(`frame-${shot}.png`), x, y, w, h, objectName: name, altText: `App screen: ${shot}`, transparency: o.t });
   return w;
-}
-
-/** Tags in a row that wrap to a new line at maxX. */
-function tagRow(s, words, x, y, maxX, color, group) {
-  let cx = x;
-  let cy = y;
-  words.forEach((t, i) => {
-    const w = tagW(t);
-    if (cx + w > maxX) {
-      cx = x;
-      cy += 0.5;
-    }
-    tag(s, t, cx, cy, color, group + i);
-    cx += w + 0.15;
-  });
 }
 
 const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
@@ -162,587 +102,352 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 1. TITLE
 // =====================================================================
 {
-  pres.addSection({ title: "Intro" });
-  const s = slide("STAGE", "Intro", null, null, [{ c: "teal", x: 10.8, y: 2.2, size: "l", t: 45 }, { c: "blue", x: 1.2, y: 7.2, size: "l", t: 60 }]);
-  text(s, "CLASS PROJECT  ·  DECEMBER 2026", { x: 0.8, y: 2.05, w: 7, h: 0.4, fontSize: 14, bold: true, color: TEAL, charSpacing: 5, objectName: "!!kicker" });
-  text(s, "My Dashboard", { x: 0.8, y: 2.5, w: 7.4, h: 1.3, fontSize: 72, bold: true, fontFace: HEAD, objectName: "!!bigtitle" });
-  text(s, "School, work, gym, food and money.\nOne button. Just talk.", { x: 0.8, y: 3.95, w: 7, h: 1.0, fontSize: 22, color: MUTED, objectName: an(1) });
-  text(s, "Ethan Knudson", { x: 0.8, y: 5.9, w: 5, h: 0.4, fontSize: 16, bold: true, objectName: an(2, "fade") });
-  text(s, "Built with Claude Code  ·  $0", { x: 0.8, y: 6.3, w: 5, h: 0.4, fontSize: 13, color: MUTED, objectName: an(2, "fade") });
-  phone(s, "gym", 8.15, 1.0, 5.9, "!!phoneB", -7);
-  phone(s, "today", 9.85, 0.55, 6.5, "!!phoneA", 4);
+  const s = pres.addSlide({ masterName: "HERO" });
+  mono(s, "CLASS PROJECT  /  DECEMBER 2026", { x: L, y: 2.15, w: 6, h: 0.3, fontSize: 12, color: TEAL, objectName: an(1, "fade") });
+  text(s, "My Dashboard", { x: L, y: 2.5, w: 7.2, h: 1.15, fontSize: 64, fontFace: HEAD, objectName: "!!hero-title" });
+  text(s, "One app for school, work, gym, food and money,\nthat I can just talk to.", { x: L, y: 3.75, w: 7, h: 0.9, fontSize: 20, color: MUTED, objectName: an(2) });
+  hair(s, L, 5.1, 5.6, 0, an(3, "wipe"));
+  [["$0", "SPENT"], ["3 WEEKS", "TO BUILD"], ["137", "COMMITS"]].forEach(([v, l], i) => {
+    text(s, v, { x: L + i * 1.95, y: 5.3, w: 1.9, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(4 + i) });
+    mono(s, l, { x: L + i * 1.95, y: 5.72, w: 1.9, h: 0.25, fontSize: 9.5, objectName: an(4 + i) });
+  });
+  text(s, "Ethan Knudson", { x: L, y: 6.5, w: 5, h: 0.35, fontSize: 15, fontFace: HEAD, objectName: an(7, "fade") });
+  phone(s, "gym", 7.75, 1.35, 5.35, "!!phone-back", { t: 35 });
+  phone(s, "today", 9.55, 0.7, 6.3, "!!phone-main", { glow: true, glowName: "!!glow" });
   notes(s, `Hi, I'm Ethan. For this project I built my own personal dashboard: one app for school, my job, the gym, food and money.
-  The idea was simple: I pick up my phone, press one button, talk, and it ends up in the right place.
-  Everything you'll see is real: these are screenshots of the actual app, which runs in any web browser and installs on my iPhone like a normal app.
-  I built it with Claude Code, and it cost zero dollars.`);
+  The big idea is that I can just talk to it. Everything on these slides is the real app, which runs in any web browser and installs on my iPhone.
+  I built it in about three weeks with Claude Code, and it cost zero dollars.`);
 }
 
 // 2. THE IDEA
 {
-  const s = slide("STAGE", "Intro", null, null, [{ c: "teal", x: 6.67, y: 2.6, size: "l", t: 40 }, { c: "violet", x: 12.5, y: 7.5, size: "m", t: 70 }]);
-  s.addShape(pres.shapes.OVAL, { x: 5.67, y: 1.15, w: 2, h: 2, fill: { color: TEAL, transparency: 80 }, line: { color: TEAL, width: 2 }, objectName: an(1, "zoom") });
-  icon(s, "mic", 6.17, 1.65, 1, an(1, "zoom"));
-  text(s, "Pick up my phone.\nPress one button.\nTalk.", { x: 1.5, y: 3.5, w: 10.33, h: 2.3, fontSize: 40, bold: true, fontFace: HEAD, align: "center", objectName: an(2) });
-  text(s, "…and it lands in the right place.", { x: 1.5, y: 5.85, w: 10.33, h: 0.6, fontSize: 22, color: TEAL, align: "center", italic: true, objectName: an(3, "fade") });
-  notes(s, `This is the whole idea in one slide.
-  Normally if I want to write down homework, log a workout and track what I spent, that's three different apps.
-  I wanted one button. I press it, I talk like I normally talk, and the app figures out what's homework, what's a workout, what's food and what's money.
-  Everything else in this presentation is built around that one wish.`);
-}
-
-// 3. BRAINSTORM
-{
-  const s = slide("CONTENT", "Intro", "The brainstorm · Nov 10", "Everything in one place", [{ c: "teal", x: 1, y: 1, size: "m", t: 75 }, { c: "blue", x: 12, y: 6.5, size: "l", t: 70 }]);
-  const tiles = [
-    ["school", "School", "classes · homework · grades", TEAL],
-    ["calendar", "Calendar", "week · reminders", BLUE],
-    ["work", "Work", "PRMI · Mike", AMBER],
-    ["gym", "Gym", "lifts · splits", CORAL],
-    ["food", "Food", "calories · macros", AMBER],
-    ["money", "Money", "in · out", GREEN],
-    ["habits", "Habits", "streaks · XP", VIOLET],
-    ["friends", "Friends", "later", HEX.pink],
-  ];
-  tiles.forEach(([ic, label, sub, col], i) => {
-    const x = 0.75 + (i % 4) * 3.0;
-    const y = 2.15 + Math.floor(i / 4) * 2.3;
-    const g = 1 + i;
-    card(s, x, y, 2.75, 2.05, { name: an(g), color: i === 7 ? HEX.faint : HEX.line, dash: i === 7 ? "dash" : "solid" });
-    badge(s, ic, x + 0.3, y + 0.3, 0.75, col, g);
-    text(s, label, { x: x + 0.3, y: y + 1.17, w: 2.3, h: 0.4, fontSize: 20, bold: true, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 0.3, y: y + 1.55, w: 2.3, h: 0.35, fontSize: 13, color: MUTED, objectName: an(g) });
+  const s = slide("CONTENT", "01 / THE IDEA", "Five apps became one button");
+  text(s, [{ text: "One button.", options: { breakLine: true } }, { text: "Just talk.", options: { color: TEAL } }], { x: L, y: 2.2, w: 6, h: 1.8, fontSize: 52, fontFace: HEAD, objectName: an(1) });
+  text(s, "I pick up my phone, press one button and say what I need. The app figures out where it goes.", { x: L, y: 4.25, w: 5.4, h: 1.0, fontSize: 17, color: MUTED, objectName: an(2) });
+  const areas = [["School", "classes · homework · grades"], ["Work", "PRMI · tasks for Mike"], ["Gym", "splits · lifts · progress"], ["Food", "calories · protein · photos"], ["Money", "in · out · categories"]];
+  const x = 7.3;
+  hair(s, x, 2.05, R - x, 0, an(1, "wipe"));
+  areas.forEach(([a, sub], i) => {
+    const y = 2.05 + i * 0.9;
+    const g = 2 + i;
+    mono(s, `0${i + 1}`, { x, y: y + 0.32, w: 0.5, h: 0.3, color: TEAL, objectName: an(g) });
+    text(s, a, { x: x + 0.65, y: y + 0.25, w: 1.6, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x: x + 2.3, y: y + 0.32, w: 3.1, h: 0.3, fontSize: 13, color: MUTED, objectName: an(g) });
+    hair(s, x, y + 0.9, R - x, 0, an(g, "wipe"));
   });
-  notes(s, `On November 10th I brainstormed everything I wanted. School: classes, homework and grades. A calendar with reminders. My job: I'm a Loan Officer Assistant at PRMI and work with my loan officer, Mike. The gym, food and calories, money, and habits.
-  Friends and leaderboards are on the list too, but I saved those for later.
-  The point was to stop jumping between apps: one place, made for how I actually live.`);
+  notes(s, `Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
+  So the idea was simple: one button. I pick up my phone, press it, and say what I need, like "bench 3 by 10 at 135" or "speech journal due Friday." The app figures out where it belongs.
+  These five areas on the right are what it covers. Everything else in the project is built around that one button.`);
 }
 
-// 4. RULES
+// 3. RULES + STACK
 {
-  const s = slide("CONTENT", "Intro", "The rules", "Four rules from day one", [{ c: "green", x: 2.5, y: 4.5, size: "l", t: 75 }, { c: "teal", x: 11.5, y: 1.5, size: "m", t: 70 }]);
-  const rules = [
-    ["$0", "No paid apps,\nno AI bill", GREEN, "dollar"],
-    ["Web", "Runs in any\nbrowser", BLUE, "browser"],
-    ["iPhone", "Home-screen app,\nno App Store", TEAL, "phone"],
-    ["Fresh", "Ideas only,\nnever copied code", VIOLET, "code"],
-  ];
-  rules.forEach(([big, sub, col, ic], i) => {
-    const x = 0.75 + i * 3.0;
-    const g = 1 + i;
-    card(s, x, 2.3, 2.75, 3.9, { name: an(g), color: col, lineT: 45 });
-    badge(s, ic, x + 0.3, 2.6, 0.7, col, g);
-    text(s, big, { x: x + 0.3, y: 3.55, w: 2.3, h: 1.0, fontSize: 48, bold: true, fontFace: HEAD, color: col, objectName: an(g) });
-    text(s, sub, { x: x + 0.3, y: 4.7, w: 2.3, h: 1.0, fontSize: 16, color: MUTED, objectName: an(g) });
+  const s = slide("CONTENT", "02 / RULES & STACK", "Built for $0, in a web browser");
+  const rules = [["$0", "No paid apps, no paid AI key"], ["Web", "Runs in any browser"], ["PWA", "Installs on my iPhone, no App Store"], ["Fresh", "Ideas only, never copied code"]];
+  rules.forEach(([v, l], i) => {
+    const y = 2.0 + i * 1.18;
+    text(s, v, { x: L, y, w: 1.9, h: 0.75, fontSize: 40, fontFace: LIGHT, color: i === 0 ? TEAL : INK, objectName: an(1 + i) });
+    text(s, l, { x: L + 2.0, y: y + 0.24, w: 3.4, h: 0.4, fontSize: 15, color: MUTED, objectName: an(1 + i) });
+    if (i < 3) hair(s, L, y + 1.0, 5.4, 0, an(1 + i, "wipe"));
   });
-  notes(s, `Before writing any code we set four rules.
-  One: zero dollars. No paid apps and no paid AI. Everything runs on free plans.
-  Two: it has to run in a web browser, because that was the teacher's one hard requirement.
-  Three: it has to feel like a real app on my iPhone, without going through the App Store.
-  Four: everything is written from scratch. We looked at other apps for ideas, but we never copied anyone's code.`);
-}
-
-// 5. RESEARCH
-{
-  const s = slide("CONTENT", "Intro", "Research", "No app did all of it", [{ c: "violet", x: 2, y: 5, size: "m", t: 75 }, { c: "teal", x: 10.3, y: 4.3, size: "l", t: 55 }]);
-  const apps = ["To-do app", "Calendar", "Gym log", "Calorie counter", "Budget app", "Habit tracker"];
-  apps.forEach((a, i) => {
-    card(s, 0.75 + (i % 2) * 2.55, 2.2 + Math.floor(i / 2) * 1.35, 2.35, 1.1, { text: a, name: an(1 + Math.floor(i / 2)), fontSize: 16, ink: MUTED, valign: "middle", align: "center", fill: HEX.raised, fillT: 30 });
-  });
-  s.addShape(pres.shapes.LINE, { x: 6.1, y: 4.1, w: 1.3, h: 0, line: { color: TEAL, width: 3, endArrowType: "triangle" }, objectName: an(4, "wipe") });
-  card(s, 7.75, 2.4, 4.85, 3.4, { name: an(5, "zoom"), color: TEAL, lineW: 2 });
-  badge(s, "zap", 8.15, 2.8, 0.85, TEAL, 5);
-  text(s, "One dashboard", { x: 8.15, y: 3.85, w: 4.2, h: 0.7, fontSize: 32, bold: true, fontFace: HEAD, objectName: an(5, "zoom") });
-  text(s, "+ one button to talk to it", { x: 8.15, y: 4.55, w: 4.2, h: 0.5, fontSize: 18, color: TEAL, objectName: an(5, "zoom") });
-  notes(s, `Before building, we researched about two dozen apps and open-source projects.
-  Every one of them did one piece well: a to-do list, a calendar, a gym log, a calorie counter, a budget app, a habit tracker. None did all of it together, and none let me just talk to it.
-  So we built our own from scratch. We took ideas from the research, like features and layouts, but all the code is ours.`);
-}
-
-// 6. ARCHITECTURE
-{
-  const s = slide("CONTENT", "Intro", "How it's built", "Free tools, wired together", [{ c: "blue", x: 6.7, y: 4.3, size: "l", t: 65 }, { c: "violet", x: 12.5, y: 1, size: "m", t: 75 }]);
-  const node = (x, y, ic, col, title, sub, g) => {
-    card(s, x, y, 3.0, 1.75, { name: an(g), color: col, lineT: 40 });
-    badge(s, ic, x + 0.25, y + 0.28, 0.65, col, g);
-    text(s, title, { x: x + 1.05, y: y + 0.3, w: 1.9, h: 0.45, fontSize: 18, bold: true, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 1.05, y: y + 0.75, w: 1.9, h: 0.85, fontSize: 12.5, color: MUTED, objectName: an(g) });
+  // The stack, top to bottom.
+  const bx = 6.9, bw = 3.5;
+  const box = (y, tag, name, sub, g, x = bx, w = bw) => {
+    panel(s, x, y, w, 1.12, an(g));
+    mono(s, tag, { x: x + 0.22, y: y + 0.16, w: w - 0.4, h: 0.22, fontSize: 9, color: TEAL, objectName: an(g) });
+    text(s, name, { x: x + 0.22, y: y + 0.4, w: w - 0.4, h: 0.32, fontSize: 16, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x: x + 0.22, y: y + 0.74, w: w - 0.4, h: 0.28, fontSize: 11.5, color: MUTED, objectName: an(g) });
   };
-  node(0.75, 2.35, "phone", TEAL, "iPhone", "mic · Shortcut ·\nhome-screen app", 1);
-  node(5.17, 2.35, "browser", BLUE, "Website", "Next.js + React\non Vercel (free)", 2);
-  node(9.6, 2.35, "db", GREEN, "Database", "Supabase (free)\nlogin · security", 3);
-  node(5.17, 4.9, "sparkles", VIOLET, "Claude", "my Pro plan,\nvia a connector", 4);
-  const arrow = (x, y, w, h, g, col) => s.addShape(pres.shapes.LINE, { x, y, w, h, line: { color: col, width: 2.5, endArrowType: "triangle", beginArrowType: "triangle" }, objectName: an(g, "wipe") });
-  arrow(3.85, 3.22, 1.2, 0, 2, TEAL);
-  arrow(8.27, 3.22, 1.2, 0, 3, GREEN);
-  arrow(6.67, 4.2, 0, 0.6, 4, VIOLET);
-  tag(s, "$0 / MONTH", 9.6, 5.5, GREEN, 5, 1.6);
-  notes(s, `Here's how it's built, with all free tools.
-  On my iPhone, I use the in-app mic or an Apple Shortcut, and the app installs on my home screen.
-  The website is Next.js and React, hosted free on Vercel. Every time we save a change to GitHub, it goes live in about a minute.
-  Data lives in Supabase, a free database with logins and security so only I can see my data.
-  And Claude connects through a "connector" on my normal Claude Pro plan, so there's no AI bill. Total: zero dollars a month.`);
+  box(2.0, "CLIENT", "iPhone + browser", "mic · Apple Shortcut · home-screen app", 5);
+  box(3.6, "APP", "Next.js on Vercel", "website + API · free plan", 6);
+  box(5.2, "DATA", "Supabase", "Postgres · login · row-level security", 7);
+  box(3.6, "AI", "Claude Pro", "through an MCP connector", 8, 10.95, R - 10.95);
+  const vline = (y, g) => s.addShape(pres.shapes.LINE, { x: bx + bw / 2, y, w: 0, h: 0.48, line: { color: HEX.teal, width: 1, endArrowType: "triangle" }, objectName: an(g, "wipe") });
+  vline(3.12, 6);
+  vline(4.72, 7);
+  s.addShape(pres.shapes.LINE, { x: bx + bw, y: 4.16, w: 10.95 - bx - bw, h: 0, line: { color: HEX.teal, width: 1, beginArrowType: "triangle", endArrowType: "triangle" }, objectName: an(8, "wipe") });
+  notes(s, `We set four rules on day one. Zero dollars: no paid apps and no paid AI. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
+  On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my normal Claude Pro plan, so there's no AI bill.`);
 }
 
-// 7. ROADMAP
+// 4. ROADMAP
 {
-  const s = slide("CONTENT", "Intro", "Roadmap", "Three weeks, six steps", [{ c: "teal", x: 3, y: 6.5, size: "l", t: 75 }, { c: "pink", x: 12.5, y: 2, size: "m", t: 75 }]);
+  const s = slide("CONTENT", "03 / ROADMAP", "Three weeks, start to now");
   const steps = [
-    ["Nov 10", "Plan", "brainstorm · research · rules", TEAL],
-    ["Nov 17", "Foundation", "Today · classes · calendar · login", BLUE],
-    ["Nov 18–19", "Talk + Claude", "mic · inbox · connector · money", VIOLET],
-    ["Nov 22–23", "Gym + voice", "exercise library · coach · mic tests", CORAL],
-    ["Nov 24–30", "Food", "food tracker · photos · barcodes", AMBER],
-    ["Next", "Social", "friends · leaderboards", HEX.pink],
+    ["NOV 10", "Plan", "brainstorm, research,\nthe rules"],
+    ["NOV 17", "Foundation", "Today, classes,\ncalendar, login"],
+    ["NOV 18–19", "Talk + Claude", "mic, review inbox,\nconnector, money"],
+    ["NOV 22–23", "Gym + voice", "exercise library,\ncoach, mic tests"],
+    ["NOV 24–30", "Food", "calorie tracker,\nphotos, barcodes"],
+    ["NEXT", "Social", "friends,\nleaderboards"],
   ];
-  s.addShape(pres.shapes.LINE, { x: 1.2, y: 4.05, w: 11.0, h: 0, line: { color: HEX.line, width: 3 }, objectName: an(1, "wipe") });
-  steps.forEach(([date, name, sub, col], i) => {
-    const x = 1.2 + i * 2.2;
+  const x0 = 0.95, step = 2.12, y = 3.75;
+  hair(s, x0, y, step * 5, 0, an(1, "wipe"), "33405A");
+  steps.forEach(([d, name, sub], i) => {
+    const x = x0 + i * step;
     const g = 2 + i;
-    const last = i === steps.length - 1;
-    s.addShape(pres.shapes.OVAL, { x: x - 0.22, y: 3.83, w: 0.44, h: 0.44, fill: { color: col, transparency: last ? 85 : 0 }, line: { color: col, width: 2, dashType: last ? "dash" : "solid" }, objectName: an(g, "zoom") });
-    text(s, date, { x: x - 1.0, y: 3.0, w: 2.0, h: 0.4, fontSize: 14, bold: true, color: col, align: "center", objectName: an(g) });
-    text(s, name, { x: x - 1.05, y: 4.55, w: 2.1, h: 0.5, fontSize: 20, bold: true, fontFace: HEAD, align: "center", objectName: an(g) });
-    text(s, sub, { x: x - 1.0, y: 5.05, w: 2.0, h: 0.9, fontSize: 12.5, color: MUTED, align: "center", objectName: an(g) });
+    const next = i === steps.length - 1;
+    s.addShape(pres.shapes.OVAL, { x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18, fill: { color: next ? HEX.panel : HEX.teal }, line: { color: HEX.teal, width: 1 }, objectName: an(g, "zoom") });
+    mono(s, d, { x: x - 0.09, y: y - 0.62, w: 2, h: 0.25, fontSize: 10, color: next ? MUTED : TEAL, objectName: an(g) });
+    text(s, name, { x: x - 0.09, y: y + 0.35, w: 2.05, h: 0.4, fontSize: 19, fontFace: HEAD, color: next ? MUTED : INK, objectName: an(g) });
+    text(s, sub, { x: x - 0.09, y: y + 0.8, w: 2.05, h: 0.7, fontSize: 12.5, color: MUTED, objectName: an(g) });
+    // Commits in that phase, as a thin bar (40 commits = 1.8 in).
+    const commits = [2, 39, 29, 40, 27, null][i];
+    if (commits) {
+      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.09, y: y + 1.75, w: Math.max(0.04, (commits / 40) * 1.8), h: 0.06, fill: { color: HEX.teal, transparency: 15 }, line: { color: HEX.teal, width: 0 }, objectName: an(8 + i, "wipe") });
+      mono(s, `${commits} COMMITS`, { x: x - 0.09, y: y + 1.92, w: 1.9, h: 0.22, fontSize: 9, objectName: an(8 + i, "fade") });
+    }
   });
-  notes(s, `This is our roadmap. On November 10th we planned: the brainstorm, the research, and the rules.
+  notes(s, `Here's the timeline. On November 10th we planned: what I wanted, research on other apps, and the rules.
   November 17th was the biggest building day: the Today screen, classes, calendar and login.
-  Then the mic, the review Inbox, the Claude connector and money. Around Thanksgiving week we rebuilt the gym and stress-tested the voice parser. The last week was all about food: a full calorie tracker with photos and barcodes.
-  Next on the list is the social part: friends and leaderboards.`);
+  Next came the mic, the review Inbox, the Claude connector and money. Then we rebuilt the gym and stress-tested how the app understands my voice.
+  The last week was all food: a full calorie tracker with photos and barcodes. Next up is the social part: friends and leaderboards.`);
 }
 
-// =====================================================================
-// THE APP
-// =====================================================================
+// 5. TODAY
 {
-  pres.addSection({ title: "The app" });
-  const s = slide("STAGE", "The app", null, null, [{ c: "teal", x: 3, y: 3.5, size: "l", t: 50 }, { c: "coral", x: 11, y: 6, size: "l", t: 65 }]);
-  text(s, "PART 2", { x: 0.8, y: 2.6, w: 5, h: 0.4, fontSize: 14, bold: true, color: TEAL, charSpacing: 5, objectName: "!!kicker" });
-  text(s, "The app", { x: 0.8, y: 3.0, w: 6, h: 1.3, fontSize: 72, bold: true, fontFace: HEAD, objectName: "!!bigtitle" });
-  const fan = [["school", -10], ["gym", -4], ["today", 0], ["food", 5], ["money", 11]];
-  fan.forEach(([shot, rot], i) => phone(s, shot, 5.2 + i * 1.5, 1.2 + Math.abs(i - 2) * 0.35, 5.3, i === 2 ? "!!phoneA" : an(1 + Math.abs(i - 2), "float"), rot));
-  notes(s, `Now let me show you the actual app. Every screen in this part is a real screenshot of the app running.`);
-}
-
-// TODAY
-{
-  const s = slide("CONTENT", "The app", "Home", "Today, at a glance", [{ c: "teal", x: 4, y: 4, size: "l", t: 55 }, { c: "coral", x: 11, y: 6.5, size: "m", t: 75 }]);
-  phone(s, "today", 8.6, 0.55, 6.65, "!!phoneA");
-  // Callouts on the left; the dashed line ends at the part of the phone it's about.
-  const call = [
-    ["What needs me today", "the ring fills as I finish things", TEAL, 2.15, 2.75],
-    ["The class I'm in now", "from my real schedule", BLUE, 3.6, 3.85],
-    ["Gym: up next", "today's split + a coach tip", CORAL, 5.05, 4.75],
-  ];
-  call.forEach(([t1, t2, col, y, target], i) => {
-    const g = 1 + i;
-    card(s, 0.75, y, 5.6, 1.05, { name: an(g), color: col, lineT: 40, text: [{ text: t1, options: { bold: true, fontSize: 20, fontFace: HEAD, breakLine: true } }, { text: t2, options: { fontSize: 14, color: MUTED } }], valign: "middle" });
-    const y1 = y + 0.52;
-    s.addShape(pres.shapes.LINE, { x: 6.4, y: Math.min(y1, target), w: 2.35, h: Math.abs(target - y1), flipV: target < y1, line: { color: col, width: 1.5, dashType: "dash" }, objectName: an(g, "wipe") });
-    s.addShape(pres.shapes.OVAL, { x: 8.67, y: target - 0.08, w: 0.16, h: 0.16, fill: { color: col }, line: { color: col, width: 0 }, objectName: an(g, "zoom") });
-  });
-  notes(s, `This is the home screen, called Today. It's the first thing I see.
-  The ring at the top shows how many things I need to get done today and fills up as I finish them.
-  Right under it, it knows what class I'm in right now, because it has my real schedule.
-  Then the gym card tells me what day of my split is up next and gives me a tip from my last workout, like "bench felt easy, try 140."
-  And the big Talk button is right there.`);
-}
-
-// LAPTOP
-{
-  const s = slide("CONTENT", "The app", "Anywhere", "Same app on my phone and laptop", [{ c: "blue", x: 6, y: 4.5, size: "l", t: 60 }, { c: "teal", x: 12, y: 6, size: "m", t: 70 }]);
-  s.addImage({ path: A("laptop.png"), x: 0.6, y: 2.0, w: 8.6, h: 8.6 * (1112 / 1812), objectName: an(1, "zoom"), altText: "The app on a laptop" });
-  phone(s, "today", 9.75, 1.95, 4.75, "!!phoneA");
-  text(s, "Add to Home Screen → app", { x: 9.35, y: 6.8, w: 3.4, h: 0.35, fontSize: 13, color: TEAL, align: "center", objectName: an(2, "fade") });
-  notes(s, `It's one website that changes shape. On a laptop you get a sidebar with every page, and on my phone you get a bottom bar with big buttons for my thumb.
-  On the iPhone I tap "Add to Home Screen" and it becomes a full-screen app with its own icon. No App Store needed. It even sends me reminder notifications.`);
-}
-
-// TALK
-{
-  const s = slide("CONTENT", "The app", "Talk to it", "Say it the way I'd say it", [{ c: "teal", x: 6.7, y: 5, size: "l", t: 60 }, { c: "amber", x: 1.5, y: 6.5, size: "m", t: 75 }]);
-  const set = [["talk-meal", "FOOD", AMBER, '"chicken bowl from chipotle and a large coke"'], ["talk-workout", "GYM", CORAL, '"bench 3x10 at 135, incline 3 sets of 8 at 50…"'], ["talk-school", "SCHOOL", TEAL, '"anatomy lab report due thursday, it needs 2 sources…"']];
-  set.forEach(([shot, label, col], i) => {
-    const x = 1.55 + i * 4.05;
-    const pw = phone(s, shot, x, 1.9, 4.75, ["!!phoneB", "!!phoneA", "!!phoneC"][i]);
-    tag(s, `→ ${label}`, x + pw / 2 - tagW(`→ ${label}`) / 2, 6.8, col, 1 + i);
-  });
-  notes(s, `This is the part I'm proudest of. I tap the plus button and just talk.
-  On the left I said "for lunch I had a chicken bowl from Chipotle and a large Coke". It found both items, about a thousand calories, and it knows that goes to Food.
-  In the middle I said my whole chest workout in one breath, with sets, reps and weights, and it goes to Gym.
-  On the right I rambled about an anatomy lab report, and it made the assignment, set the due date to Thursday and kept the details as notes.
-  Every time, I see what it understood before anything is saved.`);
-}
-
-// ONE BREATH
-{
-  const s = slide("CONTENT", "The app", "One breath", "Four things, one sentence", [{ c: "violet", x: 3, y: 4.5, size: "l", t: 65 }, { c: "teal", x: 10, y: 4, size: "m", t: 70 }]);
-  card(s, 0.75, 2.2, 6.2, 2.6, { name: an(1), color: TEAL, lineT: 50, fontSize: 24, text: "“bench 3x10 at 135 and spent 12 on lunch and speech journal due friday and send mike the henderson files by 5”", valign: "middle", margin: [24, 24, 16, 16] });
-  const dest = [["GYM", CORAL], ["MONEY", GREEN], ["SCHOOL", TEAL], ["WORK", AMBER]];
-  let tx = 0.75;
-  dest.forEach(([t, col], i) => (tx += tag(s, `→ ${t}`, tx, 5.15, col, 2 + i) + 0.15));
-  s.addImage({ path: A("crop-list-good.png"), x: 8.15, y: 1.75, w: 4.15, h: 4.15 * (1452 / 1170), objectName: "!!phoneA", altText: "Heard 4 things: Bench, Lunch, Speech journal, Send Mike the files" });
-  notes(s, `Here's a real sentence: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
-  The app splits it into four things: a workout set for the gym, twelve dollars of spending, a Speech assignment due Friday, and a work task for 5 PM.
-  We wrote our own parser for this, which is the code that reads the sentence. It's tested against more than a thousand made-up sentences written the way a teenager actually talks.`);
-}
-
-// REVIEW FIRST
-{
-  const s = slide("CONTENT", "The app", "Review first", "No silent mistakes", [{ c: "amber", x: 10, y: 3.5, size: "l", t: 65 }, { c: "teal", x: 2, y: 6.5, size: "m", t: 75 }]);
-  const pts = [["eye", "See it before it saves", TEAL], ["inbox", "Not sure? It waits in the Inbox", AMBER], ["msg", "It asks: “Which history?”", VIOLET]];
-  pts.forEach(([ic, t, col], i) => {
-    const y = 2.3 + i * 1.35;
-    badge(s, ic, 0.75, y, 0.85, col, 1 + i);
-    text(s, t, { x: 1.85, y: y + 0.15, w: 5.6, h: 0.6, fontSize: 22, bold: true, fontFace: HEAD, objectName: an(1 + i) });
-  });
-  phone(s, "inbox", 8.6, 0.55, 6.65, "!!phoneA");
-  notes(s, `A rule from the start: the app never quietly saves wrong data.
-  Everything I say shows a preview first. If it's not sure, it puts the item in the Inbox for me to approve.
-  For example, I have two history classes, World History and Church History. So when I said "history reading notes due Monday," it asked me which one I meant instead of guessing.`);
-}
-
-// SCHOOL
-{
-  const s = slide("CONTENT", "The app", "School", "Classes, homework, grades", [{ c: "teal", x: 3, y: 4, size: "l", t: 60 }, { c: "blue", x: 12, y: 2, size: "m", t: 75 }]);
-  phone(s, "school", 0.9, 1.9, 5.3, "!!phoneB");
-  phone(s, "grades", 3.6, 1.9, 5.3, "!!phoneA");
-  const classes = [["World History", "5B8CFF"], ["Choir", "F472B6"], ["Human Anatomy", "FF6B4A"], ["AI Mastermind", "A78BFA"], ["College Algebra", "2EE6C9"], ["Speech", "FFB547"], ["AutoCAD", "3DDC97"], ["Church History", "F59E0B"]];
-  text(s, "MY 8 CLASSES", { x: 7.0, y: 2.0, w: 5, h: 0.35, fontSize: 12, bold: true, color: MUTED, charSpacing: 4, objectName: an(1, "fade") });
-  classes.forEach(([c, col], i) => {
-    const x = 7.0 + (i % 2) * 2.85;
-    const y = 2.5 + Math.floor(i / 2) * 0.72;
-    card(s, x, y, 2.65, 0.56, { name: an(2 + Math.floor(i / 2)), color: col, lineT: 35, fill: col, fillT: 88, text: c, fontSize: 14, bold: true, valign: "middle", margin: [12, 12, 0, 0], radius: 0.28 });
-  });
-  card(s, 7.0, 5.65, 5.5, 0.85, { name: an(6), color: VIOLET, lineT: 40, valign: "middle", text: [{ text: "Syllabus PDF  →  ", options: { bold: true } }, { text: "assignments to approve", options: { color: MUTED } }], fontSize: 16 });
-  notes(s, `School has all eight of my real classes, each with its own color, the same color everywhere in the app.
-  The School page shows what's overdue, due today and coming up. Grades shows my average for each class with weighted categories, and it can tell me what I need on the final to keep an A.
-  I can also upload a syllabus PDF. Claude reads it and turns it into a batch of assignments I approve with one tap.`);
-}
-
-// PLAN
-{
-  const s = slide("CONTENT", "The app", "Plan", "Week view, morning plan, evening shutdown", [{ c: "blue", x: 6.7, y: 5, size: "l", t: 60 }, { c: "violet", x: 12.5, y: 1, size: "m", t: 75 }]);
-  [["calendar", "Week"], ["plan", "Morning"], ["plan-evening", "Evening"]].forEach(([shot, label], i) => {
-    const x = 1.55 + i * 4.05;
-    const pw = phone(s, shot, x, 1.9, 4.75, ["!!phoneB", "!!phoneA", "!!phoneC"][i]);
-    tag(s, label.toUpperCase(), x + pw / 2 - tagW(label) / 2, 6.8, [BLUE, AMBER, VIOLET][i], 1 + i);
-  });
-  notes(s, `Planning has three parts. The calendar shows my week with classes, homework, work tasks and gym days.
-  In the morning, Plan My Day shows what's due and helps me pick my top three.
-  At night, Evening Shutdown asks what got done today, so nothing slips through.
-  It also sends notifications to my phone, like a reminder an hour before something's due, and I can snooze them.`);
-}
-
-// WORK
-{
-  const s = slide("CONTENT", "The app", "Work · PRMI", "My job has its own space", [{ c: "amber", x: 4, y: 4.5, size: "l", t: 60 }, { c: "teal", x: 12, y: 6.8, size: "m", t: 75 }]);
-  const tasks = [["Send Mike the Henderson loan files", "Today · 5:00 PM"], ["Order VOE for the Garcia file", "Today"], ["Order the appraisal for the Garcia file", "Thu"]];
-  tasks.forEach(([t, when], i) => {
-    card(s, 0.75, 2.2 + i * 1.05, 6.4, 0.85, { name: an(1 + i), color: AMBER, lineT: 45, valign: "middle", text: [{ text: t, options: { bold: true, fontSize: 17 } }, { text: `   ${when}`, options: { fontSize: 13, color: MUTED } }] });
-  });
-  text(s, "IT UNDERSTANDS", { x: 0.75, y: 5.5, w: 4, h: 0.35, fontSize: 12, bold: true, color: MUTED, charSpacing: 4, objectName: an(4, "fade") });
-  tagRow(s, ["MIKE", "PRIMARY", "THE OFFICE", "LE", "VOE", "PRE-APPROVAL", "APPRAISAL"], 0.75, 5.95, 7.3, AMBER, 5);
-  phone(s, "plan-evening", 8.6, 0.55, 6.65, "!!phoneA");
-  notes(s, `I work as a Loan Officer Assistant at PRMI, and my loan officer is Mike. So work gets its own area and its own progress ring.
-  The app understands how I talk about work: I call it "work," "primary" or "the office," and it knows loan words like LE, VOE, pre-approval and appraisal.
-  If I say "primary, send Mike the Henderson files by 5," it becomes a work task due at 5 PM.`);
-}
-
-// GYM
-{
-  const s = slide("CONTENT", "The app", "Gym", "Lifts, splits and a coach", [{ c: "coral", x: 4, y: 4, size: "l", t: 50 }, { c: "amber", x: 12, y: 1.5, size: "m", t: 75 }]);
-  phone(s, "gym", 0.9, 1.9, 5.3, "!!phoneB");
-  phone(s, "gym-live", 3.6, 1.9, 5.3, "!!phoneA");
-  const stats = [["483", "exercises"], ["750+", "nicknames: RDL, pec deck…"], ["4-day", "split: chest → back → legs → shoulders"]];
-  stats.forEach(([big, sub], i) => {
-    const y = 2.0 + i * 1.3;
-    text(s, big, { x: 7.0, y, w: 2.2, h: 0.8, fontSize: 40, bold: true, fontFace: HEAD, color: CORAL, objectName: an(1 + i, "zoom") });
-    text(s, sub, { x: 9.2, y: y + 0.22, w: 3.6, h: 0.6, fontSize: 15, color: MUTED, objectName: an(1 + i) });
-  });
-  card(s, 7.0, 5.95, 5.6, 0.8, { name: an(4), color: CORAL, lineT: 40, valign: "middle", fontSize: 16, text: [{ text: "Coach: ", options: { bold: true, color: CORAL } }, { text: "“3×10 at 135 felt easy. Try 140.”" }] });
-  notes(s, `The gym part follows my four-day split: chest, back and biceps, legs, then shoulders and triceps. It always knows what's up next.
-  When I tap Start, the workout opens already filled in with what I did last time, and a rest timer runs between sets.
-  It knows 483 exercises and over 750 nicknames, so "RDL" or "pec deck" just work.
-  The coach reads every set I've logged and gives tips, like when to add weight, and it notices muscles I haven't trained.`);
-}
-
-// FOOD
-{
-  const s = slide("CONTENT", "The app", "Food", "Five ways to log a meal", [{ c: "amber", x: 6.7, y: 4.5, size: "l", t: 55 }, { c: "blue", x: 12, y: 1.2, size: "m", t: 75 }]);
-  [["food", "!!phoneB"], ["food-search", "!!phoneA"], ["food-photo", "!!phoneC"]].forEach(([shot, nm], i) => phone(s, shot, 0.8 + i * 2.7, 1.95, 5.3, nm));
-  const ways = [["search", "Search"], ["mic", "Say it"], ["camera", "Photo"], ["barcode", "Barcode"], ["check", "My foods"]];
-  ways.forEach(([ic, t], i) => {
-    const y = 1.95 + i * 0.86;
-    badge(s, ic, 9.0, y, 0.62, AMBER, 1 + i);
-    text(s, t, { x: 9.8, y: y + 0.1, w: 3, h: 0.45, fontSize: 19, bold: true, fontFace: HEAD, objectName: an(1 + i) });
-  });
-  tag(s, "14,000+ FOODS", 9.0, 6.4, AMBER, 6, 1.9);
-  notes(s, `The newest part is a full calorie tracker. It shows calories left in a big ring, plus protein, carbs and fat.
-  There are five ways to add food: search, just say the meal, take a photo, scan a barcode, or tap one of "my foods."
-  Search knows more than 14,000 foods: our own list of over a thousand foods with real serving sizes, including fast-food menus, plus 13,000 foods from the USDA's free public database.
-  It even remembers my usual breakfast, so it's one tap.`);
-}
-
-// PHOTO AI
-{
-  const s = slide("CONTENT", "The app", "On-phone AI", "The phone names the food", [{ c: "violet", x: 4, y: 4.2, size: "l", t: 55 }, { c: "amber", x: 11, y: 6.5, size: "m", t: 70 }]);
-  const flow = [["camera", "Snap a photo", AMBER], ["sparkles", "A free AI model\nruns on the phone", VIOLET], ["eye", "I check the amount", TEAL], ["check", "Saved", GREEN]];
-  flow.forEach(([ic, t, col], i) => {
-    const y = 2.1 + i * 1.18;
-    badge(s, ic, 0.85, y, 0.8, col, 1 + i);
-    text(s, t, { x: 1.9, y: y + 0.05, w: 5.4, h: 0.8, fontSize: 20, bold: true, fontFace: HEAD, valign: "middle", objectName: an(1 + i) });
-    if (i < 3) s.addShape(pres.shapes.LINE, { x: 1.25, y: y + 0.85, w: 0, h: 0.3, line: { color: HEX.faint, width: 1.5 }, objectName: an(1 + i, "fade") });
-  });
-  tag(s, "THE PHOTO NEVER LEAVES THE PHONE · $0", 0.85, 6.85, VIOLET, 5, 4.6);
-  phone(s, "food-photo", 8.6, 0.55, 6.65, "!!phoneA");
-  notes(s, `I wanted something like the photo calorie apps, but every one we found needs a paid AI key.
-  So we found a free, open-source image model called CLIP that runs right inside the browser on my phone. I take a photo, the phone itself guesses the food, I check the amount, and it's saved.
-  The photo is never uploaded anywhere, and it costs nothing. Claude can also look at food photos through the connector when I want a closer estimate.`);
-}
-
-// MONEY + LIFE
-{
-  const s = slide("CONTENT", "The app", "Money · Habits", "Money in, money out. Habits that stick.", [{ c: "green", x: 3, y: 4.5, size: "l", t: 55 }, { c: "violet", x: 10.5, y: 4.5, size: "l", t: 60 }]);
-  phone(s, "money", 1.2, 1.95, 5.3, "!!phoneB");
-  text(s, "Cash App import\nauto categories\n6-month chart", { x: 3.85, y: 3.2, w: 2.6, h: 1.6, fontSize: 16, color: MUTED, objectName: an(1), paraSpaceAfter: 6 });
-  phone(s, "life", 7.1, 1.95, 5.3, "!!phoneA");
-  text(s, "streaks\nstrength rings\nXP + levels", { x: 9.75, y: 3.2, w: 2.6, h: 1.6, fontSize: 16, color: MUTED, objectName: an(2), paraSpaceAfter: 6 });
-  notes(s, `Money tracks what comes in from my paycheck and what goes out. I can say "spent 12 on lunch," add it by hand, or import my Cash App statement, and it sorts everything into categories.
-  Life is for habits, like drinking water, reading or meditating. Each habit has a streak and a strength ring. Finishing things earns XP, so I level up. Right now I'm level 6, a "Grinder."`);
-}
-
-// CLAUDE CONNECTOR
-{
-  const s = slide("CONTENT", "The app", "Claude connector", "Claude can read and write my dashboard", [{ c: "violet", x: 3.5, y: 4.5, size: "l", t: 50 }, { c: "teal", x: 11, y: 5, size: "m", t: 70 }]);
-  card(s, 3.4, 2.15, 3.6, 0.7, { name: an(1), fill: TEAL, fillT: 20, color: TEAL, text: "log my food photos", fontSize: 16, bold: true, ink: NAVY, valign: "middle", radius: 0.3 });
-  card(s, 0.75, 3.05, 5.6, 1.6, { name: an(2), color: VIOLET, lineT: 40, fontSize: 15, text: [{ text: "Claude", options: { bold: true, color: VIOLET, breakLine: true } }, { text: "Found 2 photos: chicken bowl ≈ 650 cal, apple ≈ 95 cal. Save both?" }] });
-  card(s, 5.6, 4.85, 1.4, 0.6, { name: an(3), fill: TEAL, fillT: 20, color: TEAL, text: "yes", fontSize: 16, bold: true, ink: NAVY, valign: "middle", align: "center", radius: 0.3 });
-  text(s, "Saved ✓", { x: 0.75, y: 5.0, w: 3, h: 0.5, fontSize: 18, bold: true, color: GREEN, objectName: an(4) });
-  const tools = ["get_today", "list_due", "add_task", "log_food", "log_workout", "get_gym_history", "fix_workout_set", "get_food_week", "process_inbox", "search_foods"];
-  text(s, "TOOLS CLAUDE CAN USE", { x: 7.9, y: 2.1, w: 4.5, h: 0.35, fontSize: 12, bold: true, color: MUTED, charSpacing: 4, objectName: an(5, "fade") });
-  tools.forEach((t, i) => {
-    card(s, 7.9 + (i % 2) * 2.4, 2.6 + Math.floor(i / 2) * 0.72, 2.25, 0.56, { name: an(5 + Math.floor(i / 2)), color: VIOLET, lineT: 50, fill: VIOLET, fillT: 88, text: t, fontSize: 12.5, valign: "middle", align: "center", margin: 0, radius: 0.28 });
-  });
-  tag(s, "ON MY PRO PLAN · NO API KEY", 7.9, 6.35, VIOLET, 10, 3.2);
-  notes(s, `AI usually costs money through something called an API key. We got around that.
-  We built a "connector," using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard.
-  So I can open Claude and say "log my food photos." It looks at the pictures, estimates the food, shows me the list, and saves it only when I say yes.
-  These are the tools Claude can use: see my day, add tasks, log food and workouts, read my gym history, and even fix a past workout.`);
-}
-
-// PERSONALIZED
-{
-  const s = slide("CONTENT", "The app", "Personalized", "Built around my life", [{ c: "pink", x: 2, y: 6.5, size: "l", t: 70 }, { c: "teal", x: 11, y: 2.5, size: "l", t: 70 }]);
+  const s = slide("CONTENT", "04 / HOME", "Today: what needs me, at a glance");
+  const px = 8.9, py = 0.62, ph = 6.25;
+  const pw = phone(s, "today", px, py, ph, "!!phone-main", { glow: true, glowName: "!!glow", glowT: 55 });
   const items = [
-    ["school", "My 8 real classes", "each in its own color", TEAL],
-    ["work", "PRMI + Mike", "work words I actually use", AMBER],
-    ["gym", "My split", "chest → back → legs → shoulders", CORAL],
-    ["mic", "How I talk", "“tricep school crusher” → skull crushers", VIOLET],
-    ["clock", "Arizona time", "no daylight-saving mix-ups", BLUE],
-    ["food", "My usual breakfast", "one tap", GREEN],
+    ["01", "What's left today", "A ring that fills as I finish things", 0.34],
+    ["02", "The class I'm in now", "From my real bell schedule", 0.475],
+    ["03", "Gym, up next", "Today's split and a tip from last time", 0.66],
   ];
-  items.forEach(([ic, t, sub, col], i) => {
-    const x = 0.75 + (i % 3) * 4.0;
-    const y = 2.15 + Math.floor(i / 3) * 2.25;
+  items.forEach(([num, head, sub, fy], i) => {
+    const y = 2.05 + i * 1.5;
     const g = 1 + i;
-    card(s, x, y, 3.75, 2.0, { name: an(g), color: col, lineT: 50 });
-    badge(s, ic, x + 0.3, y + 0.3, 0.7, col, g);
-    text(s, t, { x: x + 0.3, y: y + 1.1, w: 3.2, h: 0.45, fontSize: 19, bold: true, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 0.3, y: y + 1.5, w: 3.3, h: 0.4, fontSize: 13, color: MUTED, objectName: an(g) });
+    mono(s, num, { x: L, y: y + 0.06, w: 0.6, h: 0.3, fontSize: 12, color: TEAL, objectName: an(g) });
+    text(s, head, { x: L + 0.7, y, w: 5, h: 0.42, fontSize: 22, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x: L + 0.7, y: y + 0.48, w: 5, h: 0.35, fontSize: 14, color: MUTED, objectName: an(g) });
+    // A thin leader line to the part of the phone it's about.
+    const ty = py + ph * fy;
+    const y1 = y + 0.2;
+    s.addShape(pres.shapes.LINE, { x: 6.3, y: Math.min(y1, ty), w: px + pw * 0.08 - 6.3, h: Math.abs(ty - y1) || 0.001, flipV: ty < y1, line: { color: HEX.teal, width: 0.75, transparency: 30 }, objectName: an(g, "wipe") });
+    s.addShape(pres.shapes.OVAL, { x: px + pw * 0.08 - 0.06, y: ty - 0.06, w: 0.12, h: 0.12, fill: { color: HEX.teal }, line: { color: HEX.teal, width: 0 }, objectName: an(g, "zoom") });
   });
-  notes(s, `This is what makes it mine and not a generic app.
-  It has my eight real classes. It knows my job and my loan officer. It follows my exact gym split.
-  It understands how I talk. When the iPhone mic heard "tricep school crusher," it learned that I meant skull crushers.
-  It runs on Arizona time, where we don't do daylight saving. And it remembers what I usually eat for breakfast.`);
+  notes(s, `This is the home screen, called Today. It's what I see first.
+  Number one: a ring showing what's left to do today. It fills up as I check things off.
+  Number two: it knows which class I'm in right now, because it has my real schedule.
+  Number three: the gym card says which day of my split is next, with a tip from my last workout, like "bench felt easy, try 140."
+  And the Talk button is right there at the top.`);
 }
 
-// DESIGN
+// 6. VOICE
 {
-  const s = slide("CONTENT", "The app", "Design", "Dark, glowing, mine", [{ c: "teal", x: 9.5, y: 3.5, size: "l", t: 45 }, { c: "pink", x: 13, y: 7, size: "m", t: 65 }]);
-  const sw = [["070B14", "Navy"], ["0F1625", "Card"], ["2EE6C9", "Neon teal"], ["5B8CFF", "Electric"], ["FFB547", "Amber"], ["FF6B4A", "Coral"], ["3DDC97", "Green"], ["A78BFA", "Violet"]];
-  sw.forEach(([hex, label], i) => {
-    const x = 0.85 + (i % 4) * 1.7;
-    const y = 2.2 + Math.floor(i / 4) * 1.75;
-    s.addShape(pres.shapes.OVAL, { x, y, w: 1.0, h: 1.0, fill: { color: hex }, line: { color: "33415E", width: 1.5 }, objectName: an(1 + Math.floor(i / 4) * 2 + (i % 4 > 1 ? 1 : 0), "zoom") });
-    text(s, label, { x: x - 0.25, y: y + 1.08, w: 1.5, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: an(1 + Math.floor(i / 4) * 2 + (i % 4 > 1 ? 1 : 0), "fade") });
+  const s = slide("CONTENT", "05 / TALK TO IT", "Four things, one sentence");
+  panel(s, L, 2.0, 6.7, 1.75, an(1));
+  mono(s, "›  VOICE INPUT", { x: L + 0.3, y: 2.18, w: 4, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(1) });
+  text(s, "bench 3x10 at 135 and spent 12 on lunch and speech journal due friday and send mike the henderson files by 5", { x: L + 0.3, y: 2.5, w: 6.1, h: 1.1, fontSize: 16, fontFace: MONO, objectName: an(1) });
+  mono(s, "↓  SPLIT + SORTED", { x: L + 0.3, y: 3.95, w: 4, h: 0.25, fontSize: 9.5, objectName: an(2, "fade") });
+  const rows = [["GYM", "Bench press", "3×10 @ 135 lb"], ["MONEY", "Lunch", "$12"], ["SCHOOL", "Speech: journal", "due Fri"], ["WORK", "Send Mike the Henderson files", "today 5 PM"]];
+  hair(s, L, 4.35, 6.7, 0, an(2, "wipe"));
+  rows.forEach(([d, item, det], i) => {
+    const y = 4.35 + i * 0.58;
+    const g = 3 + i;
+    mono(s, d, { x: L + 0.05, y: y + 0.18, w: 1.1, h: 0.25, fontSize: 10, color: TEAL, objectName: an(g) });
+    text(s, item, { x: L + 1.3, y: y + 0.14, w: 3.8, h: 0.32, fontSize: 15, objectName: an(g) });
+    text(s, det, { x: L + 4.9, y: y + 0.16, w: 1.75, h: 0.3, fontSize: 13, color: MUTED, align: "right", objectName: an(g) });
+    hair(s, L, y + 0.58, 6.7, 0, an(g, "wipe"));
   });
-  card(s, 0.85, 5.9, 6.0, 0.8, { name: an(5), color: TEAL, lineT: 45, valign: "middle", fontSize: 16, text: [{ text: "20 colors · 20 layouts", options: { bold: true, color: TEAL } }, { text: "   tap one, it all changes", options: { color: MUTED } }] });
-  phone(s, "gallery", 8.6, 0.55, 6.65, "!!phoneA");
-  notes(s, `For the look, I wanted dark navy with a glowing neon teal, soft rounded cards and big clear numbers. This presentation uses the same colors as the app.
-  Each area has its own color: teal for school, amber for work and food, coral for the gym, green for money.
-  There's also a design gallery with 20 color themes and 20 layout ideas. Tap one and the whole app changes on every device.`);
+  const cw = 4.15, ch = cw * (1452 / 1170);
+  s.addImage({ path: A("shadow.png"), x: 8.35 - 0.8, y: 1.3, w: cw + 1.6, h: ch + 0.6, transparency: 25, objectName: "!!phone-main-shadow" });
+  s.addImage({ path: A("card-list-good.png"), x: 8.35, y: 1.45, w: cw, h: ch, objectName: "!!phone-main", altText: "Heard 4 things: Bench, Lunch, Speech journal, Send Mike the files" });
+  notes(s, `This is the part I'm proudest of. Here's one real sentence I said: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
+  The app splits it into four separate things and sends each to the right place: a workout set to the gym, twelve dollars to money, a Speech assignment due Friday, and a work task for 5 PM.
+  On the right is the real screen. I always see this preview before anything is saved, so nothing wrong gets saved by accident.
+  We wrote our own code for this, and it's tested against more than a thousand made-up sentences written the way people actually talk.`);
 }
 
-// =====================================================================
-// BY THE NUMBERS
-// =====================================================================
+// 7. TOUR
 {
-  pres.addSection({ title: "By the numbers" });
-  const s = slide("STAGE", "By the numbers", null, null, [{ c: "blue", x: 4, y: 3.5, size: "l", t: 50 }, { c: "teal", x: 11, y: 5, size: "l", t: 60 }]);
-  text(s, "PART 3", { x: 0.8, y: 2.6, w: 5, h: 0.4, fontSize: 14, bold: true, color: TEAL, charSpacing: 5, objectName: "!!kicker" });
-  text(s, "By the numbers", { x: 0.8, y: 3.0, w: 9, h: 1.3, fontSize: 72, bold: true, fontFace: HEAD, objectName: "!!bigtitle" });
-  notes(s, `Now some numbers about what went into it.`);
-}
-
-// BIG STATS
-{
-  const s = slide("CONTENT", "By the numbers", "Build", "Three weeks of building", [{ c: "teal", x: 3, y: 5, size: "l", t: 60 }, { c: "blue", x: 11, y: 3, size: "l", t: 65 }]);
-  const st = [["137", "commits", "saved steps in GitHub", TEAL], ["38k", "lines of code", "all written fresh", BLUE], ["5,400+", "tests", "run on every change", VIOLET], ["$0", "spent", "free plans only", GREEN]];
-  st.forEach(([big, label, sub, col], i) => {
-    const x = 0.75 + i * 3.0;
+  const s = slide("CONTENT", "06 / THE APP", "Every part of my day, in one app");
+  const set = [
+    ["school", "SCHOOL", "Grades, homework, syllabus import"],
+    ["gym", "GYM", "Live workouts, 483 exercises, a coach"],
+    ["food", "FOOD", "14,000+ foods, photos, barcodes"],
+    ["money", "MONEY", "Cash App import, spending by category"],
+  ];
+  const ph = 4.3, pw = ph / PHONE, gap = 3.15;
+  const x0 = (W - (gap * 3 + pw)) / 2;
+  set.forEach(([shot, tag, cap], i) => {
+    const x = x0 + i * gap;
     const g = 1 + i;
-    card(s, x, 2.45, 2.75, 3.15, { name: an(g), color: col, lineT: 50 });
-    text(s, big, { x: x + 0.25, y: 2.95, w: 2.3, h: 1.1, fontSize: 54, bold: true, fontFace: HEAD, color: col, objectName: an(g, "zoom") });
-    text(s, label, { x: x + 0.25, y: 4.2, w: 2.3, h: 0.45, fontSize: 20, bold: true, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 0.25, y: 4.7, w: 2.3, h: 0.7, fontSize: 14, color: MUTED, objectName: an(g) });
+    phone(s, shot, x, 1.85, ph, i === 1 ? "!!phone-main" : an(g));
+    mono(s, tag, { x: x - 0.4, y: 6.28, w: pw + 0.8, h: 0.22, fontSize: 10, color: TEAL, align: "center", objectName: an(g, "fade") });
+    text(s, cap, { x: x - 0.55, y: 6.52, w: pw + 1.1, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: an(g, "fade") });
   });
-  notes(s, `In about three weeks the project has 137 commits. A commit is one saved step in GitHub, and my teacher can read every one of them.
-  It's about 38,000 lines of code, all written from scratch.
-  There are more than 5,400 automated tests that run on every change, so new features don't break old ones. That matters a lot for the voice parser.
-  And the total cost is still zero dollars.`);
+  notes(s, `Here's a quick tour. School has my eight real classes, homework, and grades with "what do I need on the final." I can upload a syllabus and it turns into assignments.
+  Gym follows my four-day split. Workouts open already filled in from last time, with a rest timer, 483 exercises and a coach that reads every set.
+  Food is a full calorie tracker: over 14,000 foods, plus photos and barcode scanning.
+  Money tracks what comes in from my paycheck and what goes out, and imports my Cash App statement.
+  There's also a calendar, reminders, habits and a morning and evening planner, all in the same app.`);
 }
 
-// COMMITS CHART
+// 8. AI FOR $0
 {
-  const s = slide("CONTENT", "By the numbers", "Build log", "When it got built", [{ c: "teal", x: 4, y: 2.2, size: "l", t: 65 }, { c: "violet", x: 12, y: 7, size: "m", t: 75 }]);
-  const days = ["Nov 10", "Nov 17", "Nov 18", "Nov 19", "Nov 22", "Nov 23", "Nov 24", "Nov 29", "Nov 30"];
-  const vals = [2, 39, 9, 20, 11, 29, 12, 14, 1];
-  s.addChart(pres.charts.BAR, [{ name: "Commits", labels: days, values: vals }], {
-    x: 0.6, y: 2.0, w: 8.6, h: 4.9, barDir: "col", barGapWidthPct: 45,
+  const s = slide("CONTENT", "07 / AI FOR $0", "Two kinds of AI, zero cost");
+  const colW = (R - L - 0.3) / 2;
+  [[L, 1], [L + colW + 0.3, 5]].forEach(([x, g]) => panel(s, x, 1.95, colW, 4.4, an(g)));
+  // Left: Claude connector.
+  const lx = L + 0.35;
+  mono(s, "CLAUDE CONNECTOR  ·  MCP", { x: lx, y: 2.25, w: 5, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(1) });
+  text(s, "Claude reads and writes my dashboard", { x: lx, y: 2.55, w: colW - 0.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(1) });
+  text(s, "On my regular Pro plan. No API key, no bill.", { x: lx, y: 3.0, w: colW - 0.7, h: 0.3, fontSize: 13, color: MUTED, objectName: an(1) });
+  const bubble = (t, x, y, w, me, g) => {
+    s.addText(t, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h: me ? 0.46 : 0.78, rectRadius: 0.12, fill: { color: me ? HEX.teal : "151C2C" }, line: { color: me ? HEX.teal : HEX.line, width: 0.75 }, fontSize: 12.5, color: me ? "05070D" : INK, bold: me, margin: [10, 10, 4, 4], valign: "middle", objectName: an(g) });
+  };
+  bubble("log my food photos", lx + colW - 0.7 - 2.2, 3.6, 2.2, true, 2);
+  bubble("Found 2 photos: chicken bowl ≈ 650 cal, apple ≈ 95 cal. Save both?", lx, 4.2, 3.9, false, 3);
+  bubble("yes", lx + colW - 0.7 - 0.8, 5.15, 0.8, true, 4);
+  mono(s, "✓ SAVED TO FOOD", { x: lx, y: 5.95, w: 3, h: 0.25, fontSize: 10, color: TEAL, objectName: an(4, "fade") });
+  // Right: on-phone vision.
+  const rx = L + colW + 0.3 + 0.35;
+  mono(s, "ON-PHONE VISION  ·  CLIP", { x: rx, y: 2.25, w: 5, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(5) });
+  text(s, "The phone names the food", { x: rx, y: 2.55, w: colW - 0.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(5) });
+  text(s, "A free, open-source model running in the browser.", { x: rx, y: 3.0, w: colW - 0.7, h: 0.3, fontSize: 13, color: MUTED, objectName: an(5) });
+  const steps = [["01", "Snap a photo"], ["02", "The model guesses: “apple”"], ["03", "I check the amount"], ["04", "Saved. The photo never left my phone."]];
+  steps.forEach(([num, t], i) => {
+    const y = 3.62 + i * 0.68;
+    mono(s, num, { x: rx, y: y + 0.05, w: 0.5, h: 0.25, fontSize: 10.5, color: TEAL, objectName: an(6 + i) });
+    text(s, t, { x: rx + 0.6, y, w: colW - 1.3, h: 0.35, fontSize: 15, objectName: an(6 + i) });
+    if (i < 3) hair(s, rx, y + 0.52, colW - 0.7, 0, an(6 + i, "wipe"));
+  });
+  notes(s, `AI usually costs money through something called an API key. We found two ways around that.
+  On the left: a connector, using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
+  On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.`);
+}
+
+// 9. PERSONALIZED
+{
+  const s = slide("CONTENT", "08 / PERSONALIZED", "Built around my life, not a template");
+  const cells = [
+    ["CLASSES", "My 8 real classes", "World History to AutoCAD, each in its own color"],
+    ["WORK", "PRMI and Mike", "Knows LE, VOE, pre-approval and “primary”"],
+    ["GYM", "My 4-day split", "Chest → back → legs → shoulders, plus a coach"],
+    ["VOICE", "How I actually talk", "“tricep school crusher” → skull crushers"],
+    ["TIME", "Arizona time", "No daylight-saving mix-ups"],
+    ["FOOD", "My usual breakfast", "One tap, every morning"],
+  ];
+  const cw = (R - L) / 3, top = 2.0, rh = 2.2;
+  hair(s, L, top, R - L, 0, an(1, "wipe"));
+  hair(s, L, top + rh, R - L, 0, an(4, "wipe"));
+  hair(s, L, top + rh * 2, R - L, 0, an(7, "wipe"));
+  [1, 2].forEach((k) => hair(s, L + cw * k, top, 0, rh * 2, an(1, "fade")));
+  cells.forEach(([tag, head, sub], i) => {
+    const x = L + (i % 3) * cw + (i % 3 === 0 ? 0 : 0.35);
+    const y = top + Math.floor(i / 3) * rh + 0.35;
+    const g = 1 + i;
+    mono(s, tag, { x, y, w: cw - 0.6, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(g) });
+    text(s, head, { x, y: y + 0.4, w: cw - 0.6, h: 0.45, fontSize: 21, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x, y: y + 0.92, w: cw - 0.6, h: 0.6, fontSize: 13.5, color: MUTED, objectName: an(g) });
+  });
+  notes(s, `This is what makes it mine instead of a generic app.
+  It has my eight real classes. It knows my job at PRMI, my loan officer Mike, and loan words like LE and VOE. It follows my exact gym split.
+  It understands how I talk. When the iPhone mic heard "tricep school crusher," we taught it that I meant skull crushers.
+  It runs on Arizona time, since we don't do daylight saving. And it remembers what I usually eat for breakfast, so logging it is one tap.`);
+}
+
+// 10. NUMBERS
+{
+  const s = slide("CONTENT", "09 / BY THE NUMBERS", "Three weeks of building");
+  const stats = [["137", "COMMITS"], ["38k", "LINES OF CODE"], ["5,400+", "AUTOMATED TESTS"], ["$0", "SPENT"]];
+  const cw = (R - L) / 4;
+  stats.forEach(([v, l], i) => {
+    const x = L + i * cw;
+    const g = 1 + i;
+    text(s, v, { x: x + (i ? 0.35 : 0), y: 1.85, w: cw - 0.4, h: 0.95, fontSize: 54, fontFace: LIGHT, color: i === 3 ? TEAL : INK, objectName: an(g) });
+    mono(s, l, { x: x + (i ? 0.35 : 0), y: 2.85, w: cw - 0.4, h: 0.25, fontSize: 10, objectName: an(g) });
+    if (i) hair(s, x, 1.95, 0, 1.15, an(g, "fade"));
+  });
+  hair(s, L, 3.45, R - L, 0, an(5, "wipe"));
+  mono(s, "COMMITS PER DAY", { x: L, y: 3.65, w: 4, h: 0.25, fontSize: 10, color: TEAL, objectName: an(6, "fade") });
+  s.addChart(pres.charts.BAR, [{ name: "Commits", labels: ["Nov 10", "Nov 17", "Nov 18", "Nov 19", "Nov 22", "Nov 23", "Nov 24", "Nov 29", "Nov 30"], values: [2, 39, 9, 20, 11, 29, 12, 14, 1] }], {
+    x: L - 0.1, y: 3.95, w: R - L + 0.2, h: 2.95, barDir: "col", barGapWidthPct: 60,
     chartColors: ["2EE6C9"],
-    showValue: true, dataLabelPosition: "outEnd", dataLabelColor: "E8EEF9", dataLabelFontSize: 14, dataLabelFontBold: true, dataLabelFontFace: "+mn-lt",
-    catAxisLabelColor: "8494B0", catAxisLabelFontSize: 12, catAxisLabelFontFace: "+mn-lt", catAxisLineShow: false,
+    showValue: true, dataLabelPosition: "outEnd", dataLabelColor: "F2F5FA", dataLabelFontSize: 11, dataLabelFontFace: "+mn-lt",
+    catAxisLabelColor: "8A94A8", catAxisLabelFontSize: 10, catAxisLabelFontFace: "+mn-lt", catAxisLineShow: true, catAxisLineColor: "222B3D",
     valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
     showLegend: false, showTitle: false,
-    objectName: an(1, "wipe"),
+    objectName: an(7, "wipe"),
   });
-  card(s, 9.6, 2.4, 3.0, 1.9, { name: an(2), color: TEAL, lineT: 40, text: [{ text: "39", options: { fontSize: 44, bold: true, fontFace: HEAD, color: TEAL, breakLine: true } }, { text: "commits on Nov 17, the biggest day", options: { fontSize: 14, color: MUTED } }] });
-  card(s, 9.6, 4.55, 3.0, 1.9, { name: an(3), color: VIOLET, lineT: 40, text: [{ text: "29", options: { fontSize: 44, bold: true, fontFace: HEAD, color: VIOLET, breakLine: true } }, { text: "on Nov 23: gym rework + mic stress tests", options: { fontSize: 14, color: MUTED } }] });
-  notes(s, `This chart shows how many commits we made on each day we worked.
-  November 17th was the biggest day, with 39 commits. That's when the foundation went in: the Today screen, classes, calendar and login.
-  November 23rd was second, with the gym rework and three rounds of mic stress tests.
-  The work came in bursts around school and my job, which is how a real project goes.`);
+  notes(s, `Some numbers. 137 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+  About 38,000 lines of code, all written from scratch. More than 5,400 automated tests run on every change, so new features don't break old ones. And still zero dollars.
+  The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.`);
 }
 
-// CODE + LIBRARIES
+// 11. HARDEST BUG
 {
-  const s = slide("CONTENT", "By the numbers", "What's inside", "Where the code goes", [{ c: "blue", x: 3.5, y: 4.5, size: "l", t: 60 }, { c: "amber", x: 11.5, y: 5, size: "m", t: 70 }]);
-  s.addChart(pres.charts.BAR, [{ name: "Lines of code", labels: ["Logic (parser, food, gym…)", "Screen pieces", "Database setup", "Pages", "Docs"], values: [17884, 8683, 6147, 5499, 1437] }], {
-    x: 0.6, y: 2.0, w: 7.0, h: 4.8, barDir: "bar", barGapWidthPct: 40,
-    chartColors: ["5B8CFF"],
-    showValue: true, dataLabelPosition: "outEnd", dataLabelColor: "E8EEF9", dataLabelFontSize: 13, dataLabelFontBold: true, dataLabelFormatCode: "#,##0", dataLabelFontFace: "+mn-lt",
-    catAxisLabelColor: "8494B0", catAxisLabelFontSize: 13, catAxisLabelFontFace: "+mn-lt", catAxisOrientation: "maxMin", catAxisLineShow: false,
-    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    showLegend: false, showTitle: false,
-    objectName: an(1, "wipe"),
-  });
-  const libs = [["483", "exercises", CORAL], ["1,000+", "foods we typed in", AMBER], ["13,224", "USDA foods", GREEN], ["23", "database updates", BLUE]];
-  libs.forEach(([big, sub, col], i) => {
-    const x = 8.1 + (i % 2) * 2.35;
-    const y = 2.2 + Math.floor(i / 2) * 2.25;
-    const g = 2 + i;
-    card(s, x, y, 2.15, 2.0, { name: an(g), color: col, lineT: 50, text: [{ text: big, options: { fontSize: 32, bold: true, fontFace: HEAD, color: col, breakLine: true } }, { text: sub, options: { fontSize: 13, color: MUTED } }], valign: "middle" });
-  });
-  notes(s, `Here's where the code goes. The biggest part is the logic, almost 18,000 lines. That's the brain: the voice parser, the food matching, the gym coach and the grade math.
-  The rest is the screens, the database setup and the pages.
-  On the right is the data the app knows: 483 exercises, more than a thousand foods we entered with real serving sizes, and 13,224 foods from the USDA's free public database.`);
-}
-
-// =====================================================================
-// STRUGGLES + NEXT
-// =====================================================================
-{
-  pres.addSection({ title: "Lessons" });
-  const s = slide("CONTENT", "Lessons", "Hardest bug", "The iPhone mic only worked once", [{ c: "red", x: 4, y: 4.5, size: "l", t: 65 }, { c: "green", x: 12, y: 4.5, size: "m", t: 60 }]);
-  s.addShape(pres.shapes.LINE, { x: 1.2, y: 3.6, w: 10.4, h: 0, line: { color: HEX.line, width: 3 }, objectName: an(1, "wipe") });
+  const s = slide("CONTENT", "10 / HARDEST BUG", "The iPhone mic only worked once");
+  const x0 = 1.0, step = 1.05, y = 2.95;
+  hair(s, x0, y, step * 5, 0, an(1, "wipe"), "33405A");
   for (let i = 0; i < 6; i++) {
-    const x = 1.2 + i * 2.08;
+    const x = x0 + i * step;
     const ok = i === 5;
-    const col = ok ? GREEN : HEX.red;
-    s.addShape(pres.shapes.OVAL, { x: x - (ok ? 0.4 : 0.28), y: 3.6 - (ok ? 0.4 : 0.28), w: ok ? 0.8 : 0.56, h: ok ? 0.8 : 0.56, fill: { color: col, transparency: ok ? 10 : 75 }, line: { color: col, width: 2 }, objectName: an(2 + i, "zoom") });
-    text(s, ok ? "✓" : "✕", { x: x - 0.4, y: 3.6 - 0.3, w: 0.8, h: 0.6, fontSize: ok ? 26 : 18, bold: true, align: "center", valign: "middle", color: ok ? NAVY : HEX.red, objectName: an(2 + i, "zoom") });
-    text(s, ok ? "Fix #6" : `Try ${i + 1}`, { x: x - 0.8, y: 4.15, w: 1.6, h: 0.4, fontSize: 14, bold: true, align: "center", color: ok ? GREEN : MUTED, objectName: an(2 + i, "fade") });
+    s.addShape(pres.shapes.OVAL, { x: x - 0.11, y: y - 0.11, w: 0.22, h: 0.22, fill: { color: ok ? HEX.teal : HEX.panel }, line: { color: ok ? HEX.teal : HEX.red, width: 1 }, objectName: an(2 + i, "zoom") });
+    mono(s, ok ? "FIX" : `TRY ${i + 1}`, { x: x - 0.5, y: y + 0.25, w: 1.0, h: 0.25, fontSize: 9.5, align: "center", color: ok ? TEAL : MUTED, objectName: an(2 + i, "fade") });
   }
-  card(s, 0.75, 5.0, 5.6, 1.5, { name: an(8), color: HEX.red, lineT: 50, text: [{ text: "Guessing", options: { bold: true, color: HEX.red, fontSize: 20, fontFace: HEAD, breakLine: true } }, { text: "5 fixes that didn't work", options: { color: MUTED, fontSize: 15 } }] });
-  card(s, 6.95, 5.0, 5.65, 1.5, { name: an(9), color: GREEN, lineT: 40, text: [{ text: "Measuring", options: { bold: true, color: GREEN, fontSize: 20, fontFace: HEAD, breakLine: true } }, { text: "a tiny log showed a silent mic → a fresh hidden page every time", options: { color: MUTED, fontSize: 15 } }] });
+  const col = (x, tag, head, body, color, g) => {
+    mono(s, tag, { x, y: 4.0, w: 2.7, h: 0.25, fontSize: 9.5, color, objectName: an(g) });
+    text(s, head, { x, y: 4.3, w: 2.7, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(g) });
+    text(s, body, { x, y: 4.75, w: 2.7, h: 1.6, fontSize: 13.5, color: MUTED, objectName: an(g) });
+  };
+  hair(s, L, 3.8, 6.1, 0, an(8, "wipe"));
+  col(L, "TRIES 1–5", "Guessing", "Five different fixes based on guesses. None of them worked.", HEX.red, 8);
+  col(L + 3.3, "TRY 6", "Measuring", "A tiny log showed the iPhone gave the page a silent mic. Fix: a fresh hidden page for every listen.", TEAL, 9);
+  hair(s, 7.55, 2.0, 0, 4.6, an(10, "fade"));
+  text(s, [{ text: "Stop guessing.", options: { color: MUTED, breakLine: true } }, { text: "Measure.", options: { color: TEAL } }], { x: 8.05, y: 2.85, w: 4.6, h: 1.8, fontSize: 44, fontFace: HEAD, objectName: an(10) });
+  mono(s, "FIXED NOV 24", { x: 8.05, y: 4.85, w: 3, h: 0.25, fontSize: 10.5, objectName: an(11, "fade") });
   notes(s, `The hardest bug: the mic on my iPhone worked the first time I opened the app, and then never again.
   We tried five different fixes based on guesses, and none of them worked.
-  So we stopped guessing. We made the phone send a tiny log of what the mic was doing, just timings and never my words, and read it on the server.
-  The log showed the iPhone was handing the page a silent microphone. The fix was to do every listen in a brand-new hidden page that gets thrown away afterward. It's been fixed since November 24th.
-  The lesson: when you're stuck, measure instead of guessing.`);
+  So we stopped guessing. We made the phone send a tiny log of what the mic was doing, only timings, never my words. The log showed the iPhone was handing the page a silent microphone. The fix was to do every listen in a brand-new hidden page that gets thrown away afterward. It's been fixed since November 24th.
+  The biggest lesson of the whole project: when you're stuck, stop guessing and measure.`);
 }
 
-// ROADBLOCKS
+// 12. IMPROVING + NEXT
 {
-  const s = slide("CONTENT", "Lessons", "Roadblocks", "Problem → what we did", [{ c: "amber", x: 2, y: 6.5, size: "l", t: 70 }, { c: "teal", x: 11.5, y: 2.5, size: "l", t: 70 }]);
-  const rows = [
-    ["AI usually costs money", "Claude connector on my Pro plan", "plug"],
-    ["Apps need the App Store", "Home-screen web app (PWA)", "phone"],
-    ["“tricep school crusher”", "Our own parser + 1,260-sentence test", "test"],
-    ["Photo AI needs a paid key", "Free open-source model on the phone", "camera"],
-  ];
-  rows.forEach(([prob, fix, ic], i) => {
-    const y = 2.1 + i * 1.15;
-    const g = 1 + i;
-    card(s, 0.75, y, 5.0, 0.92, { name: an(g), color: HEX.red, lineT: 55, text: prob, fontSize: 18, valign: "middle", ink: MUTED });
-    s.addShape(pres.shapes.LINE, { x: 5.95, y: y + 0.46, w: 0.8, h: 0, line: { color: TEAL, width: 2.5, endArrowType: "triangle" }, objectName: an(g, "wipe") });
-    card(s, 6.95, y, 5.65, 0.92, { name: an(g), color: TEAL, lineT: 40, text: fix, fontSize: 18, bold: true, valign: "middle", margin: [72, 16, 0, 0] });
-    icon(s, ic, 7.2, y + 0.21, 0.5, an(g));
-  });
-  notes(s, `Here are some other roadblocks and how we got past them.
-  AI usually costs money, so we used a connector on my Pro plan instead.
-  Real apps usually need the App Store, so we made a web app that installs on the home screen.
-  The mic heard words like "tricep school crusher" when I said "tricep skull crusher," so we wrote our own parser and a test with 1,260 generated sentences that runs on every change.
-  And photo calorie AI normally needs a paid key, so we found a free model that runs right on the phone.`);
+  const s = slide("CONTENT", "11 / WHAT'S NEXT", "Still improving, and what comes next");
+  const list = (x, w, tag, items, g0) => {
+    mono(s, tag, { x, y: 2.0, w, h: 0.25, fontSize: 10, color: TEAL, objectName: an(g0, "fade") });
+    hair(s, x, 2.4, w, 0, an(g0, "wipe"));
+    items.forEach(([head, sub], i) => {
+      const y = 2.4 + i * 1.08;
+      const g = g0 + 1 + i;
+      text(s, head, { x, y: y + 0.2, w, h: 0.38, fontSize: 18, fontFace: HEAD, objectName: an(g) });
+      text(s, sub, { x, y: y + 0.6, w, h: 0.3, fontSize: 13, color: MUTED, objectName: an(g) });
+      hair(s, x, y + 1.08, w, 0, an(g, "wipe"));
+    });
+  };
+  list(L, 5.6, "STILL IMPROVING", [
+    ["Long sentences with commas", "Sometimes merges items. Said with “and”, it gets all four"],
+    ["Photo guesses on mixed plates", "That's why I always check before saving"],
+    ["The first photo is slow", "The AI model downloads once, then it's quick"],
+    ["My “Log It” iPhone Shortcut", "The guide is written; I still need to set it up"],
+  ], 1);
+  list(7.05, R - 7.05, "NEXT", [
+    ["Friends + leaderboards", "School-wide challenges, live rankings"],
+    ["Work email", "Sort my PRMI inbox, once IT says OK"],
+    ["Rewards + budgets", "Coins for a wishlist, monthly budgets"],
+  ], 6);
+  notes(s, `It's not perfect yet. A real one I found while making this presentation: if I say a long list separated by commas, it sometimes merges items. Said with "and" between them, it gets all four. Every fix like that gets a new test.
+  Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.
+  Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets.`);
 }
 
-// STILL IMPROVING
+// 13. THANK YOU
 {
-  const s = slide("CONTENT", "Lessons", "Still improving", "Not perfect yet", [{ c: "amber", x: 3.5, y: 4.5, size: "l", t: 60 }, { c: "violet", x: 11.5, y: 3, size: "m", t: 70 }]);
-  s.addImage({ path: A("crop-list-bad.png"), x: 0.75, y: 2.0, w: 4.1, h: 4.1 * (1382 / 1170), objectName: "!!phoneA", altText: "The parser heard 2 things instead of 4" });
-  tag(s, "SHOULD BE 4, NOT 2", 0.75, 6.95, HEX.red, 1, 2.6);
-  const list = [["Splitting long, comma-filled sentences", AMBER], ["Photo guesses on mixed plates", VIOLET], ["The first photo is slow (model download)", BLUE], ["Building my “Log It” iPhone Shortcut", TEAL]];
-  list.forEach(([t, col], i) => {
-    const y = 2.2 + i * 1.08;
-    s.addShape(pres.shapes.OVAL, { x: 5.6, y: y + 0.22, w: 0.3, h: 0.3, fill: { color: col, transparency: 20 }, line: { color: col, width: 0 }, objectName: an(2 + i, "zoom") });
-    text(s, t, { x: 6.15, y: y + 0.08, w: 6.5, h: 0.6, fontSize: 21, bold: true, fontFace: HEAD, objectName: an(2 + i) });
-  });
-  notes(s, `It's not perfect yet. Here's a real example I found while making this presentation.
-  I said a long sentence with commas: "speech journal due Friday, bench 3x10 at 135, spent 12 on Chipotle and primary send Mike the Henderson files by 5." It only found two things, and mixed them up. Said with "and" in between, it gets all four, like you saw earlier. So splitting long sentences is still being improved, and every fix gets a new test.
-  Photo guesses on mixed plates can be off, so you always check before saving. The first photo is slow because the AI model has to download once.
-  And I still need to build the Log It Shortcut on my phone.`);
-}
-
-// NEXT
-{
-  const s = slide("CONTENT", "Lessons", "Next", "What's next", [{ c: "pink", x: 2.5, y: 4.5, size: "l", t: 60 }, { c: "blue", x: 11, y: 4.5, size: "l", t: 65 }]);
-  const nx = [["trophy", "Leaderboards", "friends, groups, school-wide challenges", HEX.pink], ["mail", "Work email", "sort my PRMI email, after IT says OK", BLUE], ["sparkles", "Rewards + budgets", "coins for a wishlist, monthly budgets", AMBER]];
-  nx.forEach(([ic, t, sub, col], i) => {
-    const x = 0.75 + i * 4.0;
-    const g = 1 + i;
-    card(s, x, 2.3, 3.75, 3.6, { name: an(g), color: col, lineT: 45 });
-    badge(s, ic, x + 0.35, 2.7, 0.95, col, g);
-    text(s, t, { x: x + 0.35, y: 3.95, w: 3.1, h: 0.9, fontSize: 24, bold: true, fontFace: HEAD, objectName: an(g) });
-    text(s, sub, { x: x + 0.35, y: 4.85, w: 3.1, h: 0.8, fontSize: 15, color: MUTED, objectName: an(g) });
-  });
-  notes(s, `Here's what's next.
-  Phase 5 is the social part: friends, groups and school-wide challenges with live leaderboards.
-  For work, I'd like the app to help sort my PRMI email, but only after the IT department says that's OK.
-  And I want rewards, where I earn coins for a wishlist, plus monthly budgets.`);
-}
-
-// THANK YOU
-{
-  pres.addSection({ title: "End" });
-  const s = slide("STAGE", "End", null, null, [{ c: "teal", x: 9.8, y: 3.7, size: "l", t: 45 }, { c: "violet", x: 1.5, y: 1, size: "l", t: 70 }]);
-  text(s, "TRY IT", { x: 0.8, y: 2.25, w: 5, h: 0.4, fontSize: 14, bold: true, color: TEAL, charSpacing: 5, objectName: "!!kicker" });
-  text(s, "Thank you", { x: 0.8, y: 2.65, w: 7, h: 1.3, fontSize: 72, bold: true, fontFace: HEAD, objectName: "!!bigtitle" });
-  text(s, "Questions?", { x: 0.8, y: 4.0, w: 7, h: 0.6, fontSize: 26, color: MUTED, objectName: an(1) });
-  card(s, 8.3, 1.55, 3.9, 4.4, { name: an(2, "zoom"), color: TEAL, lineW: 2, lineT: 20 });
-  s.addImage({ path: A("qr.png"), x: 8.75, y: 1.95, w: 3.0, h: 3.0, objectName: an(2, "zoom"), altText: "QR code to the live site" });
-  text(s, "ethan-s-personal-dashboard\n.vercel.app", { x: 8.45, y: 5.05, w: 3.6, h: 0.7, fontSize: 13, color: MUTED, align: "center", objectName: an(2, "zoom") });
-  notes(s, `That's my dashboard: one app for school, work, the gym, food and money, that I can just talk to. It's built from scratch, it's personal to me, and it cost zero dollars.
-  The QR code goes to the live site. Thank you! Any questions?`);
+  const s = pres.addSlide({ masterName: "HERO" });
+  mono(s, "THANK YOU", { x: L, y: 2.4, w: 5, h: 0.3, fontSize: 12, color: TEAL, objectName: an(1, "fade") });
+  text(s, "Questions?", { x: L, y: 2.75, w: 7, h: 1.15, fontSize: 64, fontFace: HEAD, objectName: "!!hero-title" });
+  text(s, "One app for my whole day. Built from scratch, made for me, $0.", { x: L, y: 4.05, w: 7, h: 0.5, fontSize: 18, color: MUTED, objectName: an(2) });
+  hair(s, L, 5.1, 5.6, 0, an(3, "wipe"));
+  mono(s, "ETHAN-S-PERSONAL-DASHBOARD.VERCEL.APP", { x: L, y: 5.3, w: 6, h: 0.25, fontSize: 11, color: INK, objectName: an(4, "fade") });
+  s.addImage({ path: A("glow.png"), x: 8.1, y: 0.95, w: 5.0, h: 5.0, transparency: 50, objectName: "!!glow" });
+  panel(s, 9.05, 1.85, 3.1, 3.55, an(5, "zoom"), { fill: "FFFFFF", fillT: 0, line: "FFFFFF", r: 0.12 });
+  s.addImage({ path: A("qr2.png"), x: 9.3, y: 2.1, w: 2.6, h: 2.6, objectName: an(5, "zoom"), altText: "QR code to the live site" });
+  mono(s, "SCAN TO TRY IT", { x: 9.05, y: 4.88, w: 3.1, h: 0.25, fontSize: 10, color: "05070D", align: "center", objectName: an(5, "zoom") });
+  notes(s, `That's my dashboard: one app for school, work, the gym, food and money that I can just talk to. Built from scratch, made for me, for zero dollars.
+  The QR code opens the live site. Thank you! Any questions?`);
 }
 
 (async () => {

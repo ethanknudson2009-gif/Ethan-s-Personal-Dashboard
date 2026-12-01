@@ -100,12 +100,13 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 
 ## The slideshow (Nov 30)
 
-- Built: `presentation/dashboard.pptx` (32 slides) with note cards on every slide
-  (`presentation/speaker-notes.md`) and a PDF backup. See `presentation/README.md`.
-- Order: intro (idea, brainstorm, rules, research, how it's built, roadmap) → the app
-  (Today, laptop, talk, one breath, review first, school, plan, work, gym, food, on-phone AI,
-  money + habits, Claude connector, personalized, design) → by the numbers (stats, commits per
-  day chart, code by area chart) → lessons (the mic bug, roadblocks, still improving, next) → thank you + QR code.
+- Built: `presentation/dashboard.pptx`, 13 slides for a ~10 minute talk, with note cards on every
+  slide (`presentation/speaker-notes.md`) and a PDF backup. See `presentation/README.md`.
+- Redone the same day (my feedback: too many slides, needed to look more professional): a
+  cleaner, techier style with one accent color, thin lines and numbered labels.
+- Order: title → the idea → rules + stack → roadmap → Today → four things in one sentence →
+  app tour → AI for $0 → personalized → by the numbers → the mic bug → still improving + next →
+  questions + QR code.
 - Every screen in it is a real screenshot of the app with sample data (never my account).
 - Found while making it: "speech journal due friday, bench 3x10 at 135, spent 12 on chipotle
   and primary send mike the henderson files by 5" only splits into 2 items (comma lists). Said
