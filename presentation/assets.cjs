@@ -86,8 +86,12 @@ async function frame(name) {
 async function softs() {
   await sharp(svg(`<svg width="600" height="1200" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="120" width="360" height="960" rx="120" fill="#000" fill-opacity="0.85"/></svg>`))
     .blur(60).png().toFile(path.join(OUT, "shadow.png"));
-  await sharp(svg(`<svg width="800" height="800" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g"><stop offset="0" stop-color="#2ee6c9" stop-opacity="0.55"/><stop offset="0.5" stop-color="#2ee6c9" stop-opacity="0.12"/><stop offset="1" stop-color="#2ee6c9" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#g)"/></svg>`))
-    .png().toFile(path.join(OUT, "glow.png"));
+  // A round light in the app's colors: teal, plus one per area (school, gym, food, money).
+  const glows = { glow: "#2ee6c9", "glow-blue": "#5b8cff", "glow-coral": "#ff6b4a", "glow-amber": "#ffb547", "glow-green": "#3ddc97" };
+  for (const [file, c] of Object.entries(glows)) {
+    await sharp(svg(`<svg width="800" height="800" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g"><stop offset="0" stop-color="${c}" stop-opacity="0.55"/><stop offset="0.5" stop-color="${c}" stop-opacity="0.12"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="400" cy="400" r="400" fill="url(#g)"/></svg>`))
+      .png().toFile(path.join(OUT, `${file}.png`));
+  }
 }
 
 /** Part of a screenshot, rounded, with a hairline border. */

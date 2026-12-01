@@ -101,7 +101,7 @@ function panel(s, x, y, w, h, name, o = {}) {
 /** A phone screenshot with a soft shadow (and optional teal light) behind it. */
 function phone(s, shot, x, y, h, name, o = {}) {
   const w = h / PHONE;
-  if (o.glow) s.addImage({ path: A("glow.png"), x: x + w / 2 - h * 0.55, y: y + h / 2 - h * 0.55, w: h * 1.1, h: h * 1.1, transparency: o.glowT ?? 40, objectName: o.glowName ?? an(0, "fade") });
+  if (o.glow) s.addImage({ path: A(`${o.glowFile ?? "glow"}.png`), x: x + w / 2 - h * 0.55, y: y + h / 2 - h * 0.55, w: h * 1.1, h: h * 1.1, transparency: o.glowT ?? 40, objectName: o.glowName ?? an(0, "fade") });
   s.addImage({ path: A("shadow.png"), x: x - w * 0.5, y: y - h * 0.08, w: w * 2, h: h * 1.25, transparency: 20, objectName: name.startsWith("anim-") ? an(Number(name.split("-")[1]), "fade") : `${name}-shadow` });
   s.addImage({ path: A(`frame-${shot}.png`), x, y, w, h, objectName: name, altText: `App screen: ${shot}`, transparency: o.t });
   return w;
@@ -138,6 +138,9 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   // The real bottom bar from the app: the + in the middle is the button.
   s.addImage({ path: A("glow.png"), x: L + 1.95, y: 4.95, w: 1.7, h: 1.7, transparency: 45, objectName: an(7, "fade") });
   s.addImage({ path: A("nav.png"), x: L - 0.15, y: 5.15, w: 5.75, h: 5.75 * (332 / 1170), objectName: an(7, "zoom"), altText: "The app's bottom bar with the + talk button" });
+  // Two ripples around the + button, so eyes go straight to it.
+  [[1.2, 45, 8], [1.6, 72, 9]].forEach(([d, t, g]) =>
+    s.addShape(pres.shapes.OVAL, { x: 3.42 - d / 2, y: 5.85 - d / 2, w: d, h: d, fill: { type: "none" }, line: { color: HEX.teal, width: 1, transparency: t }, objectName: an(g, "zoom") }));
   const areas = [["School", "classes · homework · grades"], ["Work", "PRMI · tasks for Mike"], ["Gym", "splits · lifts · progress"], ["Food", "calories · protein · photos"], ["Money", "in · out · categories"]];
   const x = 7.3;
   hair(s, x, 2.05, R - x, 0, an(1, "wipe"));
@@ -166,16 +169,22 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   });
   // The stack, top to bottom.
   const bx = 6.9, bw = 3.5;
-  const box = (y, tag, name, sub, g, x = bx, w = bw) => {
+  const box = (y, tag, name, sub, g, x = bx, w = bw, cost = "$0") => {
     panel(s, x, y, w, 1.12, an(g));
     mono(s, tag, { x: x + 0.22, y: y + 0.16, w: w - 0.4, h: 0.22, fontSize: 9, color: TEAL, objectName: an(g) });
+    mono(s, cost, { x: x + w - 1.42, y: y + 0.16, w: 1.2, h: 0.22, fontSize: 9, color: HEX.faint, align: "right", objectName: an(g) });
     text(s, name, { x: x + 0.22, y: y + 0.4, w: w - 0.4, h: 0.32, fontSize: 16, fontFace: HEAD, objectName: an(g) });
     text(s, sub, { x: x + 0.22, y: y + 0.74, w: w - 0.4, h: 0.28, fontSize: 11.5, color: MUTED, objectName: an(g) });
   };
   box(2.0, "CLIENT", "iPhone + browser", "mic · Apple Shortcut · home-screen app", 5);
   box(3.6, "APP", "Next.js on Vercel", "website + API · free plan", 6);
   box(5.2, "DATA", "Supabase", "Postgres · login · row-level security", 7);
-  box(3.6, "AI", "Claude Pro", "MCP connector", 8, 10.95, R - 10.95);
+  s.addImage({ path: A("glow.png"), x: 10.95 + (R - 10.95) / 2 - 1.3, y: 4.16 - 1.3, w: 2.6, h: 2.6, transparency: 55, objectName: an(8, "fade") });
+  box(3.6, "AI", "Claude Pro", "MCP connector", 8, 10.95, R - 10.95, "+$0");
+  // The punchline: what all of it costs per month.
+  hair(s, 10.95, 5.35, R - 10.95, 0, an(9, "wipe"));
+  mono(s, "MONTHLY BILL", { x: 10.95, y: 5.5, w: R - 10.95, h: 0.22, fontSize: 9, objectName: an(9, "fade") });
+  text(s, "$0.00", { x: 10.95, y: 5.72, w: R - 10.95, h: 0.65, fontSize: 36, fontFace: LIGHT, color: TEAL, objectName: an(9) });
   const vline = (y, g) => s.addShape(pres.shapes.LINE, { x: bx + bw / 2, y, w: 0, h: 0.48, line: { color: HEX.teal, width: 1, endArrowType: "triangle" }, objectName: an(g, "wipe") });
   vline(3.12, 6);
   vline(4.72, 7);
@@ -263,9 +272,14 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 6. VOICE
 {
   const s = slide("CONTENT", "05 / TALK TO IT", "Four things, one sentence");
-  panel(s, L, 2.0, 6.7, 1.75, an(1));
+  panel(s, L, 2.0, 6.7, 1.55, an(1));
   mono(s, "›  VOICE INPUT", { x: L + 0.3, y: 2.18, w: 4, h: 0.25, fontSize: 9.5, color: TEAL, objectName: an(1) });
-  text(s, "bench 3x10 at 135 and spent 12 on lunch and speech journal due friday and send mike the henderson files by 5", { x: L + 0.3, y: 2.5, w: 6.1, h: 1.1, fontSize: 16, fontFace: MONO, objectName: an(1) });
+  // The four parts in white; the "and"s that split them are dimmed.
+  const said = ["bench 3x10 at 135", "spent 12 on lunch", "speech journal due friday", "send mike the henderson files by 5"];
+  const runs = said.flatMap((p, i) => (i ? [{ text: " and ", options: { color: HEX.faint } }, { text: p }] : [{ text: p }]));
+  text(s, runs, { x: L + 0.3, y: 2.5, w: 6.1, h: 1.1, fontSize: 16, fontFace: MONO, objectName: an(1) });
+  s.addShape(pres.shapes.OVAL, { x: L + 6.7 - 1.12, y: 2.245, w: 0.1, h: 0.1, fill: { color: HEX.red }, line: { color: HEX.red, width: 0 }, objectName: an(1, "fade") });
+  mono(s, "REC 0:07", { x: L + 6.7 - 0.95, y: 2.18, w: 0.8, h: 0.25, fontSize: 9.5, color: MUTED, objectName: an(1, "fade") });
   mono(s, "↓  SPLIT + SORTED", { x: L + 0.3, y: 3.95, w: 4, h: 0.25, fontSize: 9.5, objectName: an(2, "fade") });
   const rows = [["GYM", "Bench press", "3×10 @ 135 lb"], ["MONEY", "Lunch", "$12"], ["SCHOOL", "Speech: journal", "due Fri"], ["WORK", "Send Mike the Henderson files", "today 5 PM"]];
   hair(s, L, 4.35, 6.7, 0, an(2, "wipe"));
@@ -290,19 +304,20 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 {
   const s = slide("CONTENT", "06 / THE APP", "Every part of my day, in one app");
   const set = [
-    ["school", "SCHOOL", "Grades, homework, syllabus import"],
-    ["gym", "GYM", "Live workouts, 483 exercises, a coach"],
-    ["food", "FOOD", "14,000+ foods, photos, barcodes"],
-    ["money", "MONEY", "Cash App import, spending by category"],
+    ["school", "SCHOOL", "Grades, homework, syllabus import", "blue"],
+    ["gym", "GYM", "Live workouts, 483 exercises, a coach", "coral"],
+    ["food", "FOOD", "14,000+ foods, photos, barcodes", "amber"],
+    ["money", "MONEY", "Cash App import, spending by category", "green"],
   ];
-  const ph = 4.55, pw = ph / PHONE, gap = 3.15;
+  const ph = 4.5, pw = ph / PHONE, gap = 3.15;
   const x0 = (W - (gap * 3 + pw)) / 2;
-  set.forEach(([shot, tag, cap], i) => {
+  set.forEach(([shot, tag, cap, tint], i) => {
     const x = x0 + i * gap;
     const g = 1 + i;
-    phone(s, shot, x, 1.72, ph, i === 1 ? "!!phone-main" : an(g));
-    mono(s, tag, { x: x - 0.4, y: 6.36, w: pw + 0.8, h: 0.22, fontSize: 10, color: TEAL, align: "center", objectName: an(g, "fade") });
-    text(s, cap, { x: x - 0.55, y: 6.6, w: pw + 1.1, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: an(g, "fade") });
+    // Each area glows in its own color from the app.
+    phone(s, shot, x, 1.65, ph, i === 1 ? "!!phone-main" : an(g), { glow: true, glowFile: `glow-${tint}`, glowName: an(g, "fade"), glowT: 25 });
+    mono(s, tag, { x: x - 0.4, y: 6.24, w: pw + 0.8, h: 0.22, fontSize: 10, color: TEAL, align: "center", objectName: an(g, "fade") });
+    text(s, cap, { x: x - 0.55, y: 6.47, w: pw + 1.1, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: an(g, "fade") });
   });
   notes(s, `Here's a quick tour. School has my eight real classes, homework, and grades with "what do I need on the final." I can upload a syllabus and it turns into assignments.
   Gym follows my four-day split. Workouts open already filled in from last time, with a rest timer, 483 exercises and a coach that reads every set.
@@ -395,14 +410,24 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   });
   hair(s, L, 3.45, R - L, 0, an(5, "wipe"));
   mono(s, "COMMITS PER DAY", { x: L, y: 3.65, w: 4, h: 0.25, fontSize: 10, color: TEAL, objectName: an(6, "fade") });
-  s.addChart(pres.charts.BAR, [{ name: "Commits", labels: PER_DAY.map(([d]) => dayLabel(d)), values: PER_DAY.map(([, c]) => c) }], {
-    x: L - 0.1, y: 3.95, w: R - L + 0.2, h: 2.95, barDir: "col", barGapWidthPct: 130,
-    chartColors: ["2EE6C9"],
-    showValue: true, dataLabelPosition: "outEnd", dataLabelColor: "F2F5FA", dataLabelFontSize: 11, dataLabelFontFace: "+mn-lt",
-    catAxisLabelColor: "8A94A8", catAxisLabelFontSize: 10, catAxisLabelFontFace: "+mn-lt", catAxisLineShow: true, catAxisLineColor: "222B3D",
-    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    showLegend: false, showTitle: false,
-    objectName: an(7, "wipe"),
+  // Commits per day, drawn by hand so each bar can rise in turn.
+  const base = 6.5, maxH = 2.05, slot = (R - L) / PER_DAY.length, bw = Math.min(0.62, slot * 0.46);
+  const max = Math.max(...PER_DAY.map(([, c]) => c));
+  const story = { "2026-11-17": "FOUNDATION DAY", "2026-11-23": "GYM + VOICE TESTS" };
+  hair(s, L, base, R - L, 0, an(6, "wipe"));
+  PER_DAY.forEach(([d, c], i) => {
+    const x = L + slot * i + (slot - bw) / 2;
+    const h = Math.max(0.05, (c / max) * maxH);
+    const g = 7 + i;
+    const big = Boolean(story[d]);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: base - h, w: bw, h, rectRadius: 0.035, fill: { color: HEX.teal, transparency: big ? 0 : 55 }, line: { color: HEX.teal, width: 0, transparency: 100 }, objectName: an(g, "rise") });
+    text(s, String(c), { x: x - 0.3, y: base - h - 0.36, w: bw + 0.6, h: 0.3, fontSize: 14, fontFace: big ? HEAD : LIGHT, color: big ? INK : MUTED, align: "center", objectName: an(g, "fade") });
+    mono(s, dayLabel(d).toUpperCase(), { x: x - 0.3, y: base + 0.12, w: bw + 0.6, h: 0.22, fontSize: 8.5, align: "center", color: big ? TEAL : HEX.faint, objectName: an(g, "fade") });
+    if (big) {
+      const nx = x + bw + 0.12, ny = base - h + 0.02;
+      hair(s, nx, ny + 0.11, 0.25, 0, an(7 + PER_DAY.length, "wipe"), HEX.teal);
+      mono(s, story[d], { x: nx + 0.32, y: ny, w: 2.2, h: 0.22, fontSize: 9, color: TEAL, objectName: an(7 + PER_DAY.length, "fade") });
+    }
   });
   notes(s, `Some numbers. ${COMMITS} commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
   About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.

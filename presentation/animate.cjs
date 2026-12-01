@@ -5,7 +5,7 @@
  *  - Every slide gets a Morph transition (older PowerPoint falls back to Fade).
  *    Objects named "!!something" on two slides in a row glide from one spot
  *    to the other: the glowing background blobs, the phones and the big titles.
- *  - Objects named "anim-<group>-<effect>-<n>" fade/float/zoom/wipe in by
+ *  - Objects named "anim-<group>-<effect>-<n>" fade/float/zoom/wipe/rise in by
  *    themselves after the slide appears. Lower groups go first; everything in
  *    one group moves together. No clicking needed.
  */
@@ -29,6 +29,7 @@ const EFFECTS = {
   float: { preset: 42, sub: 0, body: (s) => fx(s, "fade", 800) + move(s, "ppt_x", "#ppt_x", "#ppt_x", 800) + move(s, "ppt_y", "#ppt_y+0.03", "#ppt_y", 800) },
   zoom: { preset: 53, sub: 16, body: (s) => move(s, "ppt_w", "0", "#ppt_w", 550) + move(s, "ppt_h", "0", "#ppt_h", 550) + fx(s, "fade", 550) },
   wipe: { preset: 22, sub: 8, body: (s) => fx(s, "wipe(left)", 700) },
+  rise: { preset: 22, sub: 4, body: (s) => fx(s, "wipe(up)", 600) },
 };
 
 function effect(spid, kind, delay) {
