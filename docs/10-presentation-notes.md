@@ -110,4 +110,4 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 - Every screen in it is a real screenshot of the app with sample data (never my account).
 - Found while making it: "speech journal due friday, bench 3x10 at 135, spent 12 on chipotle
   and primary send mike the henderson files by 5" only splits into 2 items (comma lists). Said
-  with "and" between the items it gets all 4. It's on the "Still improving" slide.
+  with "and" between the items it gets all 4. Fixed Nov 30 (commit 18f5540, 1,201 new tests); the slide tells that story.

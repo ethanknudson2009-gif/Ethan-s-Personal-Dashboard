@@ -419,7 +419,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     });
   };
   list(L, 5.6, "STILL IMPROVING", [
-    ["Long sentences with commas", "Sometimes merges items. Said with “and”, it gets all four"],
+    ["Long lists with commas: fixed", "Found while making this deck, fixed with 1,201 new tests"],
     ["Photo guesses on mixed plates", "That's why I always check before saving"],
     ["The first photo is slow", "The AI model downloads once, then it's quick"],
     ["My “Log It” iPhone Shortcut", "The guide is written; I still need to set it up"],
@@ -429,7 +429,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     ["Work email", "Sort my PRMI inbox, once IT says OK"],
     ["Rewards + budgets", "Coins for a wishlist, monthly budgets"],
   ], 6);
-  notes(s, `It's not perfect yet. A real one I found while making this presentation: if I say a long list separated by commas, it sometimes merges items. Said with "and" between them, it gets all four. Every fix like that gets a new test.
+  notes(s, `It's not perfect yet, and it keeps getting better. While making this presentation I found that a long list separated by commas got merged into the wrong items. We fixed it the same week and added 1,201 new tests, so now it gets all four.
   Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.
   Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets.`);
 }
