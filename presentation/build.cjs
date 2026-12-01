@@ -39,6 +39,17 @@ const R = W - 0.7; // right edge
 const PHONE = 1400 / 628; // frame height / width
 const TOTAL = 13;
 
+// Commit history straight from git (one date per commit).
+const { execSync } = require("child_process");
+const DATES = execSync("git log --format=%ad --date=short", { cwd: path.join(__dirname, "..") }).toString().trim().split(/\r?\n/);
+const COMMITS = DATES.length;
+const PER_DAY = Object.entries(DATES.reduce((m, d) => ((m[d] = (m[d] ?? 0) + 1), m), {})).sort(([a], [b]) => a.localeCompare(b));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dayLabel = (d) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
+const between = (from, to) => DATES.filter((d) => d >= from && d <= to).length;
+const TESTS = "7,200+"; // vitest: 7,287 passing on Nov 30
+const LINES = "40k"; // src + database migrations, Nov 30
+
 // ---------- layouts ----------
 const footer = [
   { line: { x: L, y: 7.0, w: R - L, h: 0, line: { color: HEX.line, width: 0.75 } } },
@@ -107,7 +118,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   text(s, "My Dashboard", { x: L, y: 2.5, w: 7.2, h: 1.15, fontSize: 64, fontFace: HEAD, objectName: "!!hero-title" });
   text(s, "One app for school, work, gym, food and money,\nthat I can just talk to.", { x: L, y: 3.75, w: 7, h: 0.9, fontSize: 20, color: MUTED, objectName: an(2) });
   hair(s, L, 5.1, 5.6, 0, an(3, "wipe"));
-  [["$0", "SPENT"], ["3 WEEKS", "TO BUILD"], ["137", "COMMITS"]].forEach(([v, l], i) => {
+  [["$0", "SPENT"], ["3 WEEKS", "TO BUILD"], [String(COMMITS), "COMMITS"]].forEach(([v, l], i) => {
     text(s, v, { x: L + i * 1.95, y: 5.3, w: 1.9, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(4 + i) });
     mono(s, l, { x: L + i * 1.95, y: 5.72, w: 1.9, h: 0.25, fontSize: 9.5, objectName: an(4 + i) });
   });
@@ -121,9 +132,12 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 
 // 2. THE IDEA
 {
-  const s = slide("CONTENT", "01 / THE IDEA", "Five apps became one button");
+  const s = slide("CONTENT", "01 / THE IDEA", "My day was spread across five apps");
   text(s, [{ text: "One button.", options: { breakLine: true } }, { text: "Just talk.", options: { color: TEAL } }], { x: L, y: 2.2, w: 6, h: 1.8, fontSize: 52, fontFace: HEAD, objectName: an(1) });
-  text(s, "I pick up my phone, press one button and say what I need. The app figures out where it goes.", { x: L, y: 4.25, w: 5.4, h: 1.0, fontSize: 17, color: MUTED, objectName: an(2) });
+  text(s, "I pick up my phone, press one button and say what I need. The app figures out where it goes.", { x: L, y: 4.15, w: 5.4, h: 0.8, fontSize: 17, color: MUTED, objectName: an(2) });
+  // The real bottom bar from the app: the + in the middle is the button.
+  s.addImage({ path: A("glow.png"), x: L + 1.95, y: 4.95, w: 1.7, h: 1.7, transparency: 45, objectName: an(7, "fade") });
+  s.addImage({ path: A("nav.png"), x: L - 0.15, y: 5.15, w: 5.75, h: 5.75 * (332 / 1170), objectName: an(7, "zoom"), altText: "The app's bottom bar with the + talk button" });
   const areas = [["School", "classes · homework · grades"], ["Work", "PRMI · tasks for Mike"], ["Gym", "splits · lifts · progress"], ["Food", "calories · protein · photos"], ["Money", "in · out · categories"]];
   const x = 7.3;
   hair(s, x, 2.05, R - x, 0, an(1, "wipe"));
@@ -137,7 +151,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   });
   notes(s, `Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
   So the idea was simple: one button. I pick up my phone, press it, and say what I need, like "bench 3 by 10 at 135" or "speech journal due Friday." The app figures out where it belongs.
-  These five areas on the right are what it covers. Everything else in the project is built around that one button.`);
+  At the bottom is the real button from the app: the plus in the middle of the bottom bar. These five areas on the right are what it covers. Everything else in the project is built around that one button.`);
 }
 
 // 3. RULES + STACK
@@ -161,7 +175,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   box(2.0, "CLIENT", "iPhone + browser", "mic · Apple Shortcut · home-screen app", 5);
   box(3.6, "APP", "Next.js on Vercel", "website + API · free plan", 6);
   box(5.2, "DATA", "Supabase", "Postgres · login · row-level security", 7);
-  box(3.6, "AI", "Claude Pro", "through an MCP connector", 8, 10.95, R - 10.95);
+  box(3.6, "AI", "Claude Pro", "MCP connector", 8, 10.95, R - 10.95);
   const vline = (y, g) => s.addShape(pres.shapes.LINE, { x: bx + bw / 2, y, w: 0, h: 0.48, line: { color: HEX.teal, width: 1, endArrowType: "triangle" }, objectName: an(g, "wipe") });
   vline(3.12, 6);
   vline(4.72, 7);
@@ -192,7 +206,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     text(s, name, { x: x - 0.09, y: y + 0.35, w: 2.05, h: 0.4, fontSize: 19, fontFace: HEAD, color: next ? MUTED : INK, objectName: an(g) });
     text(s, sub, { x: x - 0.09, y: y + 0.8, w: 2.05, h: 0.7, fontSize: 12.5, color: MUTED, objectName: an(g) });
     // Commits in that phase, as a thin bar (40 commits = 1.8 in).
-    const commits = [2, 39, 29, 40, 27, null][i];
+    const commits = [between("2026-11-10", "2026-11-16"), between("2026-11-17", "2026-11-17"), between("2026-11-18", "2026-11-21"), between("2026-11-22", "2026-11-23"), between("2026-11-24", "2026-11-30"), null][i];
     if (commits) {
       s.addShape(pres.shapes.RECTANGLE, { x: x - 0.09, y: y + 1.75, w: Math.max(0.04, (commits / 40) * 1.8), h: 0.06, fill: { color: HEX.teal, transparency: 15 }, line: { color: HEX.teal, width: 0 }, objectName: an(8 + i, "wipe") });
       mono(s, `${commits} COMMITS`, { x: x - 0.09, y: y + 1.92, w: 1.9, h: 0.22, fontSize: 9, objectName: an(8 + i, "fade") });
@@ -250,9 +264,9 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     text(s, det, { x: L + 4.9, y: y + 0.16, w: 1.75, h: 0.3, fontSize: 13, color: MUTED, align: "right", objectName: an(g) });
     hair(s, L, y + 0.58, 6.7, 0, an(g, "wipe"));
   });
-  const cw = 4.15, ch = cw * (1452 / 1170);
-  s.addImage({ path: A("shadow.png"), x: 8.35 - 0.8, y: 1.3, w: cw + 1.6, h: ch + 0.6, transparency: 25, objectName: "!!phone-main-shadow" });
-  s.addImage({ path: A("card-list-good.png"), x: 8.35, y: 1.45, w: cw, h: ch, objectName: "!!phone-main", altText: "Heard 4 things: Bench, Lunch, Speech journal, Send Mike the files" });
+  const cw = 3.6, ch = cw * (1724 / 1170);
+  s.addImage({ path: A("shadow.png"), x: 8.5 - 0.8, y: 1.25, w: cw + 1.6, h: ch + 0.6, transparency: 25, objectName: "!!phone-main-shadow" });
+  s.addImage({ path: A("card-list-good.png"), x: 8.5, y: 1.4, w: cw, h: ch, objectName: "!!phone-main", altText: "Heard 4 things: Bench, Lunch, Speech journal, Send Mike the files" });
   notes(s, `This is the part I'm proudest of. Here's one real sentence I said: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
   The app splits it into four separate things and sends each to the right place: a workout set to the gym, twelve dollars to money, a Speech assignment due Friday, and a work task for 5 PM.
   On the right is the real screen. I always see this preview before anything is saved, so nothing wrong gets saved by accident.
@@ -268,14 +282,14 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     ["food", "FOOD", "14,000+ foods, photos, barcodes"],
     ["money", "MONEY", "Cash App import, spending by category"],
   ];
-  const ph = 4.3, pw = ph / PHONE, gap = 3.15;
+  const ph = 4.55, pw = ph / PHONE, gap = 3.15;
   const x0 = (W - (gap * 3 + pw)) / 2;
   set.forEach(([shot, tag, cap], i) => {
     const x = x0 + i * gap;
     const g = 1 + i;
-    phone(s, shot, x, 1.85, ph, i === 1 ? "!!phone-main" : an(g));
-    mono(s, tag, { x: x - 0.4, y: 6.28, w: pw + 0.8, h: 0.22, fontSize: 10, color: TEAL, align: "center", objectName: an(g, "fade") });
-    text(s, cap, { x: x - 0.55, y: 6.52, w: pw + 1.1, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: an(g, "fade") });
+    phone(s, shot, x, 1.72, ph, i === 1 ? "!!phone-main" : an(g));
+    mono(s, tag, { x: x - 0.4, y: 6.36, w: pw + 0.8, h: 0.22, fontSize: 10, color: TEAL, align: "center", objectName: an(g, "fade") });
+    text(s, cap, { x: x - 0.55, y: 6.6, w: pw + 1.1, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: an(g, "fade") });
   });
   notes(s, `Here's a quick tour. School has my eight real classes, homework, and grades with "what do I need on the final." I can upload a syllabus and it turns into assignments.
   Gym follows my four-day split. Workouts open already filled in from last time, with a rest timer, 483 exercises and a coach that reads every set.
@@ -297,6 +311,8 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const bubble = (t, x, y, w, me, g) => {
     s.addText(t, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h: me ? 0.46 : 0.78, rectRadius: 0.12, fill: { color: me ? HEX.teal : "151C2C" }, line: { color: me ? HEX.teal : HEX.line, width: 0.75 }, fontSize: 12.5, color: me ? "05070D" : INK, bold: me, margin: [10, 10, 4, 4], valign: "middle", objectName: an(g) });
   };
+  mono(s, "ME", { x: lx + colW - 0.7 - 2.2, y: 3.42, w: 2.2, h: 0.2, fontSize: 8.5, align: "right", objectName: an(2) });
+  mono(s, "CLAUDE", { x: lx, y: 4.02, w: 2, h: 0.2, fontSize: 8.5, objectName: an(3) });
   bubble("log my food photos", lx + colW - 0.7 - 2.2, 3.6, 2.2, true, 2);
   bubble("Found 2 photos: chicken bowl ≈ 650 cal, apple ≈ 95 cal. Save both?", lx, 4.2, 3.9, false, 3);
   bubble("yes", lx + colW - 0.7 - 0.8, 5.15, 0.8, true, 4);
@@ -351,7 +367,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 10. NUMBERS
 {
   const s = slide("CONTENT", "09 / BY THE NUMBERS", "Three weeks of building");
-  const stats = [["137", "COMMITS"], ["38k", "LINES OF CODE"], ["5,400+", "AUTOMATED TESTS"], ["$0", "SPENT"]];
+  const stats = [[String(COMMITS), "COMMITS"], [LINES, "LINES OF CODE"], [TESTS, "AUTOMATED TESTS"], ["$0", "SPENT"]];
   const cw = (R - L) / 4;
   stats.forEach(([v, l], i) => {
     const x = L + i * cw;
@@ -362,8 +378,8 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   });
   hair(s, L, 3.45, R - L, 0, an(5, "wipe"));
   mono(s, "COMMITS PER DAY", { x: L, y: 3.65, w: 4, h: 0.25, fontSize: 10, color: TEAL, objectName: an(6, "fade") });
-  s.addChart(pres.charts.BAR, [{ name: "Commits", labels: ["Nov 10", "Nov 17", "Nov 18", "Nov 19", "Nov 22", "Nov 23", "Nov 24", "Nov 29", "Nov 30"], values: [2, 39, 9, 20, 11, 29, 12, 14, 1] }], {
-    x: L - 0.1, y: 3.95, w: R - L + 0.2, h: 2.95, barDir: "col", barGapWidthPct: 60,
+  s.addChart(pres.charts.BAR, [{ name: "Commits", labels: PER_DAY.map(([d]) => dayLabel(d)), values: PER_DAY.map(([, c]) => c) }], {
+    x: L - 0.1, y: 3.95, w: R - L + 0.2, h: 2.95, barDir: "col", barGapWidthPct: 130,
     chartColors: ["2EE6C9"],
     showValue: true, dataLabelPosition: "outEnd", dataLabelColor: "F2F5FA", dataLabelFontSize: 11, dataLabelFontFace: "+mn-lt",
     catAxisLabelColor: "8A94A8", catAxisLabelFontSize: 10, catAxisLabelFontFace: "+mn-lt", catAxisLineShow: true, catAxisLineColor: "222B3D",
@@ -371,8 +387,8 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     showLegend: false, showTitle: false,
     objectName: an(7, "wipe"),
   });
-  notes(s, `Some numbers. 137 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
-  About 38,000 lines of code, all written from scratch. More than 5,400 automated tests run on every change, so new features don't break old ones. And still zero dollars.
+  notes(s, `Some numbers. ${COMMITS} commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+  About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
   The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.`);
 }
 
@@ -394,7 +410,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   };
   hair(s, L, 3.8, 6.1, 0, an(8, "wipe"));
   col(L, "TRIES 1–5", "Guessing", "Five different fixes based on guesses. None of them worked.", HEX.red, 8);
-  col(L + 3.3, "TRY 6", "Measuring", "A tiny log showed the iPhone gave the page a silent mic. Fix: a fresh hidden page for every listen.", TEAL, 9);
+  col(L + 3.3, "TRY 6", "Measuring", "A tiny log showed the iPhone handed over a silent mic. Fix: a fresh hidden page each time.", TEAL, 9);
   hair(s, 7.55, 2.0, 0, 4.6, an(10, "fade"));
   text(s, [{ text: "Stop guessing.", options: { color: MUTED, breakLine: true } }, { text: "Measure.", options: { color: TEAL } }], { x: 8.05, y: 2.85, w: 4.6, h: 1.8, fontSize: 44, fontFace: HEAD, objectName: an(10) });
   mono(s, "FIXED NOV 24", { x: 8.05, y: 4.85, w: 3, h: 0.25, fontSize: 10.5, objectName: an(11, "fade") });

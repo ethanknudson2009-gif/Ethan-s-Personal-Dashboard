@@ -103,12 +103,21 @@ async function card(name, file, box, width = 840) {
     .png({ compressionLevel: 9 }).toFile(path.join(OUT, `card-${name}.png`));
 }
 
+/** The app's real bottom bar (with the + talk button), edges faded into the slide. */
+async function navBar() {
+  const W = 1170, H = 332;
+  const img = await sharp(path.join(SHOTS, "grades.png")).extract({ left: 0, top: 2200, width: W, height: H }).png().toBuffer();
+  const mask = await sharp(svg(`<svg width="${W}" height="${H}"><rect x="40" y="30" width="${W - 80}" height="${H - 60}" rx="60" fill="#fff"/></svg>`)).blur(18).png().toBuffer();
+  await sharp(img).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png({ compressionLevel: 9 }).toFile(path.join(OUT, "nav.png"));
+}
+
 (async () => {
+  await navBar();
   await background("bg.png", 0.92, 0.0, 0.16);
   await background("bg-hero.png", 0.78, 0.45, 0.24);
   await softs();
   for (const s of ["today", "school", "gym", "food", "money", "talk-list2", "gym-live", "food-photo", "inbox", "calendar", "grades", "life"]) await frame(s);
-  await card("list-good", "talk-list2", { left: 0, top: 1080, width: 1170, height: 1452 });
+  await card("list-good", "talk-list2", { left: 0, top: 808, width: 1170, height: 1724 });
   await card("list-bad", "talk-list", { left: 0, top: 1150, width: 1170, height: 1382 });
   console.log("assets done");
 })().catch((e) => { console.error(e); process.exit(1); });

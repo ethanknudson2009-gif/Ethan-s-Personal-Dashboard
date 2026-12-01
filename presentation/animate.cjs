@@ -68,6 +68,8 @@ async function animate(file) {
       items.push({ spid: m[1], group: Number(m[2]), kind: m[3] });
     }
     const extra = MORPH + (items.length ? timing(items) : "");
+    // The timing points at shape ids, so the build names can become readable ones.
+    xml = xml.replace(/(<p:cNvPr id="\d+" name=")anim-\d+-[a-z]+-(\d+)"/g, '$1Item $2"');
     xml = xml.includes("</p:clrMapOvr>") ? xml.replace("</p:clrMapOvr>", `</p:clrMapOvr>${extra}`) : xml.replace("</p:sld>", `${extra}</p:sld>`);
     zip.file(p, xml);
   }

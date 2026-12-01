@@ -8,11 +8,11 @@ Hi, I'm Ethan. For this project I built my own personal dashboard: one app for s
 The big idea is that I can just talk to it. Everything on these slides is the real app, which runs in any web browser and installs on my iPhone.
 I built it in about three weeks with Claude Code, and it cost zero dollars.
 
-## 2. Five apps became one button
+## 2. My day was spread across five apps
 
 Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
 So the idea was simple: one button. I pick up my phone, press it, and say what I need, like "bench 3 by 10 at 135" or "speech journal due Friday." The app figures out where it belongs.
-These five areas on the right are what it covers. Everything else in the project is built around that one button.
+At the bottom is the real button from the app: the plus in the middle of the bottom bar. These five areas on the right are what it covers. Everything else in the project is built around that one button.
 
 ## 3. Built for $0, in a web browser
 
@@ -64,8 +64,8 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 10. Three weeks of building
 
-Some numbers. 137 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
-About 38,000 lines of code, all written from scratch. More than 5,400 automated tests run on every change, so new features don't break old ones. And still zero dollars.
+Some numbers. 144 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
 ## 11. The iPhone mic only worked once
