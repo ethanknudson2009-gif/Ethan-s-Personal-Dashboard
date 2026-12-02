@@ -70,6 +70,8 @@ pres.defineSlideMaster({ title: "HERO", background: { path: A("bg-hero.png") } }
 
 // ---------- helpers ----------
 let n = 0;
+/** Slower animation pace for some slides: { slideNumber: ms between groups }. */
+const PACE = {};
 /** Name for an object that animates in. Same group = appears together. */
 const an = (group, kind = "float") => `anim-${group}-${kind}-${++n}`;
 
@@ -153,7 +155,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 3. RULES + STACK
 {
   const s = slide("CONTENT", "02 / RULES & STACK", "Free to run, except Claude Pro");
-  const rules = [["$0", "Free hosting, database and tools"], ["Web", "Runs in any browser"], ["PWA", "Installs on my iPhone, no App Store"], ["Fresh", "Ideas only, never copied code"]];
+  const rules = [["$0", "Free hosting, database and tools"], ["Web", "Runs in any browser"], ["App", "A real app on my home screen"], ["Fresh", "Ideas only, never copied code"]];
   rules.forEach(([v, l], i) => {
     const y = 2.0 + i * 1.18;
     text(s, v, { x: L, y, w: 1.9, h: 0.75, fontSize: 40, fontFace: LIGHT, color: i === 0 ? TEAL : INK, objectName: an(1 + i) });
@@ -169,7 +171,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     text(s, name, { x: x + 0.22, y: y + (sub ? 0.4 : 0.52), w: w - 0.4, h: 0.32, fontSize: 18, fontFace: HEAD, objectName: an(g) });
     if (sub) text(s, sub, { x: x + 0.22, y: y + 0.74, w: w - 0.4, h: 0.3, fontSize: 14, color: MUTED, objectName: an(g) });
   };
-  box(2.0, "CLIENT", "iPhone + browser", "", 5);
+  box(2.0, "CLIENT", "iPhone app + browser", "", 5);
   box(3.6, "APP", "Next.js on Vercel", "", 6);
   box(5.2, "DATA", "Supabase", "only I see my data", 7);
   s.addImage({ path: A("glow.png"), x: 10.75 + (R - 10.75) / 2 - 1.3, y: 4.16 - 1.3, w: 2.6, h: 2.6, transparency: 55, objectName: an(8, "fade") });
@@ -183,7 +185,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   vline(3.12, 6);
   vline(4.72, 7);
   s.addShape(pres.shapes.LINE, { x: bx + bw, y: 4.16, w: 10.75 - bx - bw, h: 0, line: { color: HEX.teal, width: 1, beginArrowType: "triangle", endArrowType: "triangle" }, objectName: an(8, "wipe") });
-  notes(s, `We set four rules on day one. Free to run: free hosting, a free database and free tools. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
+  notes(s, `We set four rules on day one. Free to run: free hosting, a free database and free tools. It has to run in a web browser, which was the teacher's one hard requirement. And we made it a real app, not just a website: it installs on my iPhone's home screen, opens full screen with its own icon, and doesn't need the App Store. That's called a PWA, and it makes it way easier to use every day, because it's one tap away like any other app. And everything is written from scratch: we took ideas from other apps, never their code.
   On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my Claude Pro plan. That's my one real cost, $20 a month, and it's also what I used to help write the code. Everything else is free.`);
 }
 
@@ -269,34 +271,58 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   And the Talk button is right there at the top.`);
 }
 
-// 6. VOICE
+// 6. VOICE: how one sentence flows through the app
 {
-  const s = slide("CONTENT", "05 / TALK TO IT", "Four things, one sentence");
-  panel(s, L, 2.0, 6.7, 1.55, an(1));
-  mono(s, "›  VOICE INPUT", { x: L + 0.3, y: 2.18, w: 4, h: 0.25, fontSize: 11, color: TEAL, objectName: an(1) });
-  // The four parts in white; the "and"s that split them are dimmed.
+  const s = slide("CONTENT", "05 / HOW TALKING WORKS", "One sentence, four places");
+  const fx = L, fw = 7.85; // the flow fills the left; the phone (the review step) is on the right
+  PACE[pres.slides.length] = 330; // play the flow out step by step
+  const arrow = (x, y, w, h, g) => s.addShape(pres.shapes.LINE, { x, y, w, h, line: { color: HEX.teal, width: 1, endArrowType: "triangle" }, objectName: an(g, h ? "drop" : "wipe") });
+  // 0. What I said. The "and"s that split it are dimmed.
+  mono(s, "I SAY", { x: fx, y: 1.88, w: 2, h: 0.22, fontSize: 11, color: TEAL, objectName: an(1, "fade") });
   const said = ["bench 3x10 at 135", "spent 12 on lunch", "speech journal due friday", "send mike the henderson files by 5"];
-  const runs = said.flatMap((p, i) => (i ? [{ text: " and ", options: { color: HEX.faint } }, { text: p }] : [{ text: p }]));
-  text(s, runs, { x: L + 0.3, y: 2.5, w: 6.1, h: 1.1, fontSize: 16, fontFace: MONO, objectName: an(1) });
-  s.addShape(pres.shapes.OVAL, { x: L + 6.7 - 1.12, y: 2.245, w: 0.1, h: 0.1, fill: { color: HEX.red }, line: { color: HEX.red, width: 0 }, objectName: an(1, "fade") });
-  mono(s, "REC 0:07", { x: L + 6.7 - 0.95, y: 2.18, w: 0.8, h: 0.25, fontSize: 11, color: MUTED, objectName: an(1, "fade") });
-  mono(s, "↓  SPLIT + SORTED", { x: L + 0.3, y: 3.95, w: 4, h: 0.25, fontSize: 11, objectName: an(2, "fade") });
-  const rows = [["GYM", "Bench press", "3×10 @ 135 lb"], ["MONEY", "Lunch", "$12"], ["SCHOOL", "Speech: journal", "due Fri"], ["WORK", "Send Mike the Henderson files", "today 5 PM"]];
-  hair(s, L, 4.35, 6.7, 0, an(2, "wipe"));
-  rows.forEach(([d, item, det], i) => {
-    const y = 4.35 + i * 0.58;
-    const g = 3 + i;
-    mono(s, d, { x: L + 0.05, y: y + 0.18, w: 1.1, h: 0.25, fontSize: 11.5, color: TEAL, objectName: an(g) });
-    text(s, item, { x: L + 1.3, y: y + 0.14, w: 3.8, h: 0.32, fontSize: 15, objectName: an(g) });
-    text(s, det, { x: L + 4.9, y: y + 0.16, w: 1.75, h: 0.3, fontSize: 14, color: MUTED, align: "right", objectName: an(g) });
-    hair(s, L, y + 0.58, 6.7, 0, an(g, "wipe"));
+  const runs = said.flatMap((t, i) => (i ? [{ text: " and ", options: { color: HEX.faint } }, { text: t }] : [{ text: `“${t}` }])).concat([{ text: "”" }]);
+  text(s, runs, { x: fx, y: 2.14, w: fw, h: 0.62, fontSize: 14, fontFace: MONO, objectName: an(1) });
+  // 1-4. Steps that happen on my phone.
+  const nw = (fw - 0.27 * 3) / 4, ny = 3.08, nh = 1.15;
+  const steps = [["01 HEAR", "iPhone speech", "voice → text"], ["02 SPLIT", "My parser", "1 sentence → 4"], ["03 SORT", "Area + day", "type, day, class"], ["04 REVIEW", "I check it", "tap Save all  →"]];
+  arrow(fx + nw / 2, 2.8, 0, 0.26, 2);
+  steps.forEach(([tag, name, sub], i) => {
+    const x = fx + i * (nw + 0.27);
+    const g = 2 + i;
+    if (i) arrow(x - 0.23, ny + nh / 2, 0.19, 0, g);
+    panel(s, x, ny, nw, nh, an(g), i === 3 ? { line: HEX.teal } : {});
+    mono(s, tag, { x: x + 0.18, y: ny + 0.15, w: nw - 0.3, h: 0.22, fontSize: 10.5, color: TEAL, objectName: an(g) });
+    text(s, name, { x: x + 0.18, y: ny + 0.42, w: nw - 0.3, h: 0.32, fontSize: 15, fontFace: HEAD, objectName: an(g) });
+    text(s, sub, { x: x + 0.18, y: ny + 0.75, w: nw - 0.25, h: 0.28, fontSize: 13, color: MUTED, objectName: an(g) });
   });
-  // The real talk screen: the same sentence, heard as 4 things.
+  // 5. Sent over the internet to my database.
+  const by = 4.62, bh = 0.62;
+  arrow(fx + 3 * (nw + 0.27) + nw / 2, ny + nh + 0.04, 0, by - ny - nh - 0.08, 6);
+  panel(s, fx, by, fw, bh, an(6));
+  mono(s, "05 SAVE", { x: fx + 0.22, y: by + 0.2, w: 1.0, h: 0.22, fontSize: 10.5, color: TEAL, objectName: an(6) });
+  text(s, [{ text: "Supabase", options: { fontFace: HEAD } }, { text: "   only I can see my data", options: { color: MUTED, fontSize: 14 } }], { x: fx + 1.25, y: by + 0.15, w: 4.6, h: 0.32, fontSize: 15, objectName: an(6) });
+  mono(s, "CLAUDE SAVES HERE TOO", { x: fx + fw - 2.4, y: by + 0.21, w: 2.2, h: 0.22, fontSize: 10, color: HEX.faint, align: "right", objectName: an(6, "fade") });
+  // 6. Each item lands on its own page.
+  const dests = [["GYM", "Bench press", "3×10 @ 135 lb", "FF6B4A"], ["MONEY", "Lunch", "$12", "3DDC97"], ["SCHOOL", "Speech journal", "due Fri", "5B8CFF"], ["WORK", "Send files", "Mike · today 5 PM", "FFB547"]];
+  const dy = 5.6, dh = 1.05;
+  dests.forEach(([tag, item, det, col], i) => {
+    const x = fx + i * (nw + 0.27);
+    const g = 8 + i;
+    arrow(x + nw / 2, by + bh + 0.04, 0, dy - by - bh - 0.08, 7);
+    panel(s, x, dy, nw, dh, an(g), { line: col });
+    mono(s, tag, { x: x + 0.18, y: dy + 0.13, w: nw - 0.3, h: 0.22, fontSize: 10.5, color: col, objectName: an(g) });
+    text(s, item, { x: x + 0.18, y: dy + 0.38, w: nw - 0.3, h: 0.32, fontSize: 15, fontFace: HEAD, objectName: an(g) });
+    text(s, det, { x: x + 0.18, y: dy + 0.68, w: nw - 0.3, h: 0.28, fontSize: 13, color: MUTED, objectName: an(g) });
+  });
+  // Step 04 points at the phone: the real review screen.
+  s.addShape(pres.shapes.LINE, { x: fx + fw + 0.08, y: ny + nh / 2, w: 9.45 - fx - fw - 0.08, h: 0, line: { color: HEX.teal, width: 1, dashType: "sysDot", endArrowType: "oval" }, objectName: an(5, "wipe") });
   phone(s, "talk-list2", 9.35, 0.62, 6.25, "!!phone-main", { glow: true, glowName: "!!glow", glowT: 55 });
-  notes(s, `This is the part I'm proudest of. Here's one real sentence I said: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
-  The app splits it into four separate things and sends each to the right place: a workout set to the gym, twelve dollars to money, a Speech assignment due Friday, and a work task for 5 PM.
-  On the right is the real screen. I always see this preview before anything is saved, so nothing wrong gets saved by accident.
-  We wrote our own code for this, and it's tested against more than a thousand made-up sentences written the way people actually talk.`);
+  notes(s, `This is how the app actually works when I talk to it. Here's one real sentence: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
+  Step one, the iPhone's speech recognition turns my voice into text. Step two, our own parser splits that one sentence into four separate things. Step three, it sorts each one: is it gym, money, school or work, what day, and which class. All of that happens right on my phone.
+  Step four is the screen on the right: I always see this review before anything is saved, so nothing wrong gets saved by accident. I tap Save all.
+  Step five, it's sent over the internet to my Supabase database, where only I can see my data. Claude saves to the same place when I use it.
+  And then each item shows up on its own page: the workout in Gym, twelve dollars in Money, the Speech assignment due Friday, and a work task for 5 PM.
+  We wrote the parser ourselves, and it's tested against thousands of made-up sentences written the way people actually talk.`);
 }
 
 // 7. TOUR
@@ -367,9 +393,9 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const s = slide("CONTENT", "08 / OPEN SOURCE", "Open source did the heavy lifting");
   // Three panels: what we installed, the AI and camera pieces, and the free data.
   const cols = [
-    ["THE APP", [["Next.js + React", "the website", "MIT"], ["Supabase", "database + login", "Apache-2.0"], ["Tailwind", "the look", "MIT"], ["Vitest", "runs my 7,200+ tests", "MIT"]]],
+    ["THE APP", [["Next.js + React", "the app itself", "MIT"], ["Supabase", "database + login", "Apache-2.0"], ["Tailwind", "the look", "MIT"], ["@date-fns/tz", "my time zone, Arizona", "MIT"]]],
     ["AI + CAMERA", [["OpenAI CLIP", "names food in a photo", "MIT"], ["Transformers.js", "runs CLIP on my phone", "Apache-2.0"], ["MCP", "plugs Claude in", "MIT"], ["ZXing", "reads barcodes", "Apache-2.0"]]],
-    ["FREE DATA", [["USDA FoodData", "14,000+ foods", "PUBLIC DOMAIN"], ["Open Food Facts", "barcode products", "ODbL"], ["pdf.js", "reads my syllabus PDFs", "Apache-2.0"]]],
+    ["DATA + TESTS", [["USDA FoodData", "14,000+ foods", "PUBLIC DOMAIN"], ["Open Food Facts", "barcode products", "ODbL"], ["pdf.js", "reads my syllabus PDFs", "Apache-2.0"], ["Vitest", "runs my 7,200+ tests", "MIT"]]],
   ];
   const gap = 0.3, cw = (R - L - gap * 2) / 3, top = 1.95, ch = 3.75;
   cols.forEach(([tag, rows], c) => {
@@ -391,9 +417,9 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     .flatMap((w, i) => (i ? [{ text: "   ·   ", options: { color: HEX.faint } }, { text: w }] : [{ text: w }]));
   text(s, how, { x: L, y: 6.4, w: R - L, h: 0.35, fontSize: 15, objectName: an(17, "wipe") });
   notes(s, `I didn't build everything from nothing. Open source did a lot of the heavy lifting, and I want to give it credit.
-  The app itself runs on free, open-source tools: Next.js and React for the website, Supabase for the database and login, Tailwind for the look, and Vitest to run my tests.
+  The app itself runs on free, open-source tools: Next.js and React for the app, Supabase for the database and login, Tailwind for the look, and a small date library so times are right in Arizona.
   The AI parts are open too. OpenAI's CLIP model names the food in a photo, and Transformers.js runs it right on my phone. MCP is the open standard that plugs Claude in. ZXing reads barcodes.
-  And the data is free: 14,000 foods from the USDA, which is public domain, and packaged foods from Open Food Facts.
+  And the data is free: 14,000 foods from the USDA, which is public domain, and packaged foods from Open Food Facts. pdf.js reads my class syllabus PDFs, and Vitest runs all 7,200 of my tests.
   How I used AI to build it: Claude Code was my coding partner. Before writing anything, we studied about 30 open-source apps for ideas. And the rule was: we install these tools as packages, the normal way, and never copy anyone's code into my project. Their licenses are on the slide.`);
 }
 
@@ -563,7 +589,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 (async () => {
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
-  await animate(OUT);
+  await animate(OUT, PACE);
   console.log("wrote", OUT);
 })().catch((e) => {
   console.error(e);

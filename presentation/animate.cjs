@@ -8,6 +8,8 @@
  *  - Objects named "anim-<group>-<effect>-<n>" fade/float/zoom/wipe/rise in by
  *    themselves after the slide appears. Lower groups go first; everything in
  *    one group moves together. No clicking needed.
+ *  - pace = { slideNumber: ms } slows one slide down, so a step-by-step
+ *    diagram plays out in order instead of all at once.
  */
 const fs = require("fs");
 const JSZip = require("jszip");
@@ -30,6 +32,7 @@ const EFFECTS = {
   zoom: { preset: 53, sub: 16, body: (s) => move(s, "ppt_w", "0", "#ppt_w", 550) + move(s, "ppt_h", "0", "#ppt_h", 550) + fx(s, "fade", 550) },
   wipe: { preset: 22, sub: 8, body: (s) => fx(s, "wipe(left)", 700) },
   rise: { preset: 22, sub: 4, body: (s) => fx(s, "wipe(up)", 600) },
+  drop: { preset: 22, sub: 1, body: (s) => fx(s, "wipe(down)", 450) },
 };
 
 function effect(spid, kind, delay) {
@@ -38,10 +41,10 @@ function effect(spid, kind, delay) {
   return `<p:par><p:cTn id="${cid}" presetID="${e.preset}" presetClass="entr" presetSubtype="${e.sub}" fill="hold" nodeType="withEffect"><p:stCondLst><p:cond delay="${delay}"/></p:stCondLst><p:childTnLst>${show(spid)}${e.body(spid)}</p:childTnLst></p:cTn></p:par>`;
 }
 
-function timing(items) {
+function timing(items, step = STEP_MS) {
   id = 2;
   const groups = [...new Set(items.map((i) => i.group))].sort((a, b) => a - b);
-  const effects = items.map((i) => effect(i.spid, i.kind, START_MS + groups.indexOf(i.group) * STEP_MS)).join("");
+  const effects = items.map((i) => effect(i.spid, i.kind, START_MS + groups.indexOf(i.group) * step)).join("");
   return (
     `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>` +
     `<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>` +
@@ -59,7 +62,7 @@ const MORPH =
   `<p:transition xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" spd="slow" p14:dur="1000"><p159:morph option="byObject"/></p:transition>` +
   `</mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`;
 
-async function animate(file) {
+async function animate(file, pace = {}) {
   const zip = await JSZip.loadAsync(fs.readFileSync(file));
   const slides = Object.keys(zip.files).filter((p) => /^ppt\/slides\/slide\d+\.xml$/.test(p));
   for (const p of slides) {
@@ -68,7 +71,8 @@ async function animate(file) {
     for (const m of xml.matchAll(/<p:cNvPr id="(\d+)" name="anim-(\d+)-([a-z]+)-\d+"/g)) {
       items.push({ spid: m[1], group: Number(m[2]), kind: m[3] });
     }
-    const extra = MORPH + (items.length ? timing(items) : "");
+    const num = Number(p.match(/slide(\d+)\.xml/)[1]);
+    const extra = MORPH + (items.length ? timing(items, pace[num]) : "");
     // The timing points at shape ids, so the build names can become readable ones.
     xml = xml.replace(/(<p:cNvPr id="\d+" name=")anim-\d+-[a-z]+-(\d+)"/g, '$1Item $2"');
     xml = xml.includes("</p:clrMapOvr>") ? xml.replace("</p:clrMapOvr>", `</p:clrMapOvr>${extra}`) : xml.replace("</p:sld>", `${extra}</p:sld>`);

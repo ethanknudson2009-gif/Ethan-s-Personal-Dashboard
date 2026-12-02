@@ -53,3 +53,9 @@ A slide-by-slide check of the deck against a few simple rules for talks:
   with their licenses, plus how AI helped build it. They're installed as packages, never copied.
 - **Slide 13 is now about me.** "What I'm fixing right now": the mic and the food camera, the two things
   I use every day. Things I don't need yet (rewards, budgets) are off the slide.
+- **Slide 6 is now the flow.** One real sentence → 01 hear (iPhone speech) → 02 split (my parser) →
+  03 sort (area, day, class) → 04 review (the phone on the right) → 05 save (Supabase) → each item
+  lands on its own page. It plays out step by step, slower than other slides, and the arrows wipe
+  in the direction the data moves.
+- **"An app, not a website."** Slide 3's rule now says App: a real app on my home screen, and the
+  notes explain why that makes it easier to use every day.

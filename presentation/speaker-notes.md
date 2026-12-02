@@ -17,7 +17,7 @@ Everything else in the project is built around that one button.
 
 ## 3. Free to run, except Claude Pro
 
-We set four rules on day one. Free to run: free hosting, a free database and free tools. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
+We set four rules on day one. Free to run: free hosting, a free database and free tools. It has to run in a web browser, which was the teacher's one hard requirement. And we made it a real app, not just a website: it installs on my iPhone's home screen, opens full screen with its own icon, and doesn't need the App Store. That's called a PWA, and it makes it way easier to use every day, because it's one tap away like any other app. And everything is written from scratch: we took ideas from other apps, never their code.
 On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my Claude Pro plan. That's my one real cost, $20 a month, and it's also what I used to help write the code. Everything else is free.
 
 ## 4. Three weeks, start to now
@@ -35,12 +35,14 @@ Number two: it knows which class I'm in right now, because it has my real schedu
 Number three: the gym card says which day of my split is next, with a tip from my last workout, like "bench felt easy, try 140."
 And the Talk button is right there at the top.
 
-## 6. Four things, one sentence
+## 6. One sentence, four places
 
-This is the part I'm proudest of. Here's one real sentence I said: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
-The app splits it into four separate things and sends each to the right place: a workout set to the gym, twelve dollars to money, a Speech assignment due Friday, and a work task for 5 PM.
-On the right is the real screen. I always see this preview before anything is saved, so nothing wrong gets saved by accident.
-We wrote our own code for this, and it's tested against more than a thousand made-up sentences written the way people actually talk.
+This is how the app actually works when I talk to it. Here's one real sentence: "bench 3x10 at 135 and spent 12 on lunch and speech journal due Friday and send Mike the Henderson files by 5."
+Step one, the iPhone's speech recognition turns my voice into text. Step two, our own parser splits that one sentence into four separate things. Step three, it sorts each one: is it gym, money, school or work, what day, and which class. All of that happens right on my phone.
+Step four is the screen on the right: I always see this review before anything is saved, so nothing wrong gets saved by accident. I tap Save all.
+Step five, it's sent over the internet to my Supabase database, where only I can see my data. Claude saves to the same place when I use it.
+And then each item shows up on its own page: the workout in Gym, twelve dollars in Money, the Speech assignment due Friday, and a work task for 5 PM.
+We wrote the parser ourselves, and it's tested against thousands of made-up sentences written the way people actually talk.
 
 ## 7. Every part of my day, in one app
 
@@ -59,9 +61,9 @@ On the right, and completely free: for quick food photos, we found an open-sourc
 ## 9. Open source did the heavy lifting
 
 I didn't build everything from nothing. Open source did a lot of the heavy lifting, and I want to give it credit.
-The app itself runs on free, open-source tools: Next.js and React for the website, Supabase for the database and login, Tailwind for the look, and Vitest to run my tests.
+The app itself runs on free, open-source tools: Next.js and React for the app, Supabase for the database and login, Tailwind for the look, and a small date library so times are right in Arizona.
 The AI parts are open too. OpenAI's CLIP model names the food in a photo, and Transformers.js runs it right on my phone. MCP is the open standard that plugs Claude in. ZXing reads barcodes.
-And the data is free: 14,000 foods from the USDA, which is public domain, and packaged foods from Open Food Facts.
+And the data is free: 14,000 foods from the USDA, which is public domain, and packaged foods from Open Food Facts. pdf.js reads my class syllabus PDFs, and Vitest runs all 7,200 of my tests.
 How I used AI to build it: Claude Code was my coding partner. Before writing anything, we studied about 30 open-source apps for ideas. And the rule was: we install these tools as packages, the normal way, and never copy anyone's code into my project. Their licenses are on the slide.
 
 ## 10. Built around my life, not a template
@@ -73,7 +75,7 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 11. Three weeks of building
 
-Some numbers. 154 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+Some numbers. 155 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
 About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And besides Claude Pro, zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
