@@ -454,11 +454,11 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   });
   // The lesson, and the score.
   hair(s, 8.2, 2.0, 0, 4.6, an(13, "fade"));
-  text(s, [{ text: "Stop guessing.", options: { color: MUTED, breakLine: true } }, { text: "Measure.", options: { color: TEAL } }], { x: 8.6, y: 1.95, w: 4.1, h: 1.6, fontSize: 40, fontFace: HEAD, objectName: an(13) });
+  text(s, [{ text: "Stop guessing.", options: { color: INK, breakLine: true } }, { text: "Measure.", options: { color: TEAL } }], { x: 8.6, y: 1.95, w: 4.1, h: 1.6, fontSize: 40, fontFace: HEAD, objectName: an(13) });
   [["5", "GUESSES\nNOT FIXED", HEX.red], ["1", "LOG\nFIXED IT", HEX.teal]].forEach(([v, l, c], i) => {
     const x = 8.6 + i * 2.1;
-    text(s, v, { x, y: 4.05, w: 2, h: 1.0, fontSize: 64, fontFace: LIGHT, color: c, objectName: an(14 + i, "zoom") });
-    mono(s, l, { x, y: 5.15, w: 2, h: 0.5, fontSize: 12, objectName: an(14 + i, "fade") });
+    text(s, v, { x, y: 3.85, w: 2, h: 1.1, fontSize: 72, fontFace: HEAD, color: c, objectName: an(14 + i, "zoom") });
+    mono(s, l, { x, y: 5.0, w: 2, h: 0.5, fontSize: 12, objectName: an(14 + i, "fade") });
   });
   mono(s, "FIXED NOV 24", { x: 8.6, y: 6.3, w: 3, h: 0.25, fontSize: 12, color: TEAL, objectName: an(16, "fade") });
   notes(s, `The hardest bug: the mic on my iPhone worked the first time I opened the app, and then never again.
@@ -514,7 +514,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     text(s, v, { x: L + i * 1.95, y: 5.15, w: 1.9, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(4 + i) });
     mono(s, l, { x: L + i * 1.95, y: 5.57, w: 1.9, h: 0.25, fontSize: 11, objectName: an(4 + i) });
   });
-  mono(s, "ETHAN-S-PERSONAL-DASHBOARD.VERCEL.APP", { x: L, y: 6.45, w: 6, h: 0.25, fontSize: 11, color: TEAL, objectName: an(7, "fade") });
+  mono(s, "ethan-s-personal-dashboard.vercel.app", { x: L, y: 6.35, w: 6.5, h: 0.35, fontSize: 15, color: TEAL, objectName: an(7, "fade") });
   s.addImage({ path: A("glow.png"), x: 8.1, y: 0.95, w: 5.0, h: 5.0, transparency: 50, objectName: "!!glow" });
   panel(s, 9.05, 1.85, 3.1, 3.55, an(8, "zoom"), { fill: "FFFFFF", fillT: 0, line: "FFFFFF", r: 0.12 });
   s.addImage({ path: A("qr2.png"), x: 9.3, y: 2.1, w: 2.6, h: 2.6, objectName: an(8, "zoom"), altText: "QR code to the live site" });

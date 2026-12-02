@@ -65,7 +65,7 @@ It runs on Arizona time, since we don't do daylight saving. And it remembers wha
 
 ## 10. Three weeks of building
 
-Some numbers. 152 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+Some numbers. 153 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
 About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 

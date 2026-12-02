@@ -38,6 +38,8 @@ A slide-by-slide check of the deck against a few simple rules for talks:
 10. **By the numbers**: works. Bars rise one by one; the two big days are labeled.
 11. **Hardest bug**: about 75 words, and two text columns repeated the timeline. Now the
     proof is the timeline (what each try was), the log, and the score: 5 guesses, 1 log.
+    Later pass: "Stop guessing." was dim gray and the 5 / 1 were thin; both are now bold.
 12. **What's next**: seven items with subtitles. Now titles plus a status tag, and the
     Life screen.
-13. **Questions**: works. Repeats the title numbers and has the QR code.
+13. **Questions**: works. Repeats the title numbers and has the QR code. The site address
+    was the smallest text on the slide; it is now 15 pt in lowercase so people can type it.
