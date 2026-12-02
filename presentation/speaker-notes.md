@@ -6,7 +6,7 @@
 
 Hi, I'm Ethan. For this project I built my own personal dashboard: one app for school, my job, the gym, food and money.
 The big idea is that I can just talk to it. Everything on these slides is the real app, which runs in any web browser and installs on my iPhone.
-I built it in about three weeks with Claude Code, and it cost zero dollars.
+I built it in about three weeks with Claude Code. Apart from the $20 a month I pay for Claude Pro, it cost nothing.
 
 ## 2. My day was spread across five apps
 
@@ -15,10 +15,10 @@ So the idea was simple: one button. I pick up my phone, press it, and say what I
 The phone shows a real example: I said "chest day bench 3x10 at 135, incline 3 sets of 8 at 50 and cable flys," and it came back as one whole workout, ready to save to the gym.
 Everything else in the project is built around that one button.
 
-## 3. Built for $0, in a web browser
+## 3. Free to run, except Claude Pro
 
-We set four rules on day one. Zero dollars: no paid apps and no paid AI. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
-On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my normal Claude Pro plan, so there's no AI bill.
+We set four rules on day one. Free to run: free hosting, a free database and free tools. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
+On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my Claude Pro plan. That's my one real cost, $20 a month, and it's also what I used to help write the code. Everything else is free.
 
 ## 4. Three weeks, start to now
 
@@ -50,39 +50,48 @@ Food is a full calorie tracker: over 14,000 foods, plus photos and barcode scann
 Money tracks what comes in from my paycheck and what goes out, and imports my Cash App statement.
 There's also a calendar, reminders, habits and a morning and evening planner, all in the same app.
 
-## 8. Two kinds of AI, zero cost
+## 8. Two kinds of AI, no API bill
 
-AI usually costs money through something called an API key. We found two ways around that.
-On the left: a connector, using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
-On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. That's the real Add food screen. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.
+Apps usually pay for AI per use, through something called an API key. We found two ways around that.
+On the left: a connector, using a standard called MCP, that lets Claude on the Pro plan I already pay for read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
+On the right, and completely free: for quick food photos, we found an open-source image model called CLIP that runs right inside the browser on my phone. That's the real Add food screen. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.
 
-## 9. Built around my life, not a template
+## 9. Open source did the heavy lifting
+
+I didn't build everything from nothing. Open source did a lot of the heavy lifting, and I want to give it credit.
+The app itself runs on free, open-source tools: Next.js and React for the website, Supabase for the database and login, Tailwind for the look, and Vitest to run my tests.
+The AI parts are open too. OpenAI's CLIP model names the food in a photo, and Transformers.js runs it right on my phone. MCP is the open standard that plugs Claude in. ZXing reads barcodes.
+And the data is free: 14,000 foods from the USDA, which is public domain, and packaged foods from Open Food Facts.
+How I used AI to build it: Claude Code was my coding partner. Before writing anything, we studied about 30 open-source apps for ideas. And the rule was: we install these tools as packages, the normal way, and never copy anyone's code into my project. Their licenses are on the slide.
+
+## 10. Built around my life, not a template
 
 This is what makes it mine instead of a generic app.
 It has my eight real classes. It knows my job at PRMI, my loan officer Mike, and loan words like LE and VOE. It follows my exact gym split.
 It understands how I talk. When the iPhone mic heard "tricep school crusher," we taught it that I meant skull crushers.
 It runs on Arizona time, since we don't do daylight saving. And it remembers what I usually eat for breakfast, so logging it is one tap.
 
-## 10. Three weeks of building
+## 11. Three weeks of building
 
-Some numbers. 153 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
-About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
+Some numbers. 154 commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
+About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And besides Claude Pro, zero dollars.
 The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.
 
-## 11. The iPhone mic only worked once
+## 12. The iPhone mic only worked once
 
 The hardest bug: the mic on my iPhone worked the first time I opened the app, and then never again.
 We tried five different fixes based on guesses, and none of them worked.
 So we stopped guessing. We made the phone send a tiny log of what the mic was doing, only events, never my words. The log showed the iPhone was handing the page a silent microphone. The fix was to do every listen in a brand-new hidden page that gets thrown away afterward. It's been fixed since November 24th.
 The biggest lesson of the whole project: when you're stuck, stop guessing and measure.
 
-## 12. Still improving, and what comes next
+## 13. What I'm fixing right now
 
-It's not perfect yet, and it keeps getting better. While making this presentation I found that a long list separated by commas got merged into the wrong items. We fixed it the same week and added 1,201 new tests, so now it gets all four.
-Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.
-Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets. On the right is my Life screen: habits, levels and XP are already there, and rewards will build on top of them.
+This is what I'm working on right now. I use the mic and the food camera every single day, so those come first.
+The mic: while making this presentation I found that when I said a long list with commas, it merged things together. I fixed it that same week and added 1,201 new tests. Every time it mishears something I actually said, like "skull crushers," that sentence becomes a new test, so it only gets better. And I still need to set up my one-tap Lock Screen button.
+The food camera: barcodes sometimes read wrong, so now it reads twice and checks the last digit. A full plate is harder, because the phone picks one food, so for now Claude helps with those. And the first photo is slow because the AI model has to download once.
+After that comes the social part: friends and school-wide challenges.
 
-## 13. Questions?
+## 14. Questions?
 
-That's my dashboard: one app for school, work, the gym, food and money that I can just talk to. Built from scratch, made for me, for zero dollars.
+That's my dashboard: one app for school, work, the gym, food and money that I can just talk to. Built from scratch and made for me, and the only thing it costs is my Claude Pro plan.
 The QR code opens the live site. Thank you! Any questions?

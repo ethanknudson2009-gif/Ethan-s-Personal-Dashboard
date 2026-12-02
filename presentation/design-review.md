@@ -43,3 +43,13 @@ A slide-by-slide check of the deck against a few simple rules for talks:
     Life screen.
 13. **Questions**: works. Repeats the title numbers and has the QR code. The site address
     was the smallest text on the slide; it is now 15 pt in lowercase so people can type it.
+
+## Dec 1, later: Ethan's changes
+
+- **Honest cost.** "$0" alone was misleading, since I pay $20 a month for Claude Pro (the AI connector
+  and the coding help). The title, numbers and closing slides now say "$0 + $20/mo Claude Pro", and
+  slide 3's monthly bill is $20 (Claude Pro; everything else $0). The AI slide says "no API bill".
+- **New slide 9: open source.** The free, open-source tools, AI models and data the app is built on,
+  with their licenses, plus how AI helped build it. They're installed as packages, never copied.
+- **Slide 13 is now about me.** "What I'm fixing right now": the mic and the food camera, the two things
+  I use every day. Things I don't need yet (rewards, budgets) are off the slide.

@@ -1,6 +1,6 @@
 # The class presentation
 
-**`dashboard.pptx`** is the slideshow (13 slides, about 10 minutes, note cards in the speaker notes).
+**`dashboard.pptx`** is the slideshow (14 slides, about 10 minutes, note cards in the speaker notes).
 **`dashboard.pdf`** is a backup copy, and **`speaker-notes.md`** has the note cards for printing.
 
 Open the `.pptx` in PowerPoint and present: every slide uses the **Morph** transition (titles and

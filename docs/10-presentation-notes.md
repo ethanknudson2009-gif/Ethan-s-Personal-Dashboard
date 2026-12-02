@@ -100,7 +100,7 @@ iPhone** — built from scratch with Claude Code, for **$0**, in a web browser.
 
 ## The slideshow (Nov 30)
 
-- Built: `presentation/dashboard.pptx`, 13 slides for a ~10 minute talk, with note cards on every
+- Built: `presentation/dashboard.pptx`, 14 slides for a ~10 minute talk, with note cards on every
   slide (`presentation/speaker-notes.md`) and a PDF backup. See `presentation/README.md`.
 - Redone the same day (my feedback: too many slides, needed to look more professional): a
   cleaner, techier style with one accent color, thin lines and numbered labels.

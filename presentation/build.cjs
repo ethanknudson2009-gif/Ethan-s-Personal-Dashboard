@@ -37,7 +37,7 @@ const W = 13.333;
 const L = 0.7; // left margin
 const R = W - 0.7; // right edge
 const PHONE = 2730 / 1224; // frame height / width (assets.cjs frame size)
-const TOTAL = 13;
+const TOTAL = 14;
 
 // Commit history straight from git (one date per commit).
 const { execSync } = require("child_process");
@@ -119,7 +119,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   text(s, "My Dashboard", { x: L, y: 2.5, w: 7.2, h: 1.15, fontSize: 64, fontFace: HEAD, objectName: "!!hero-title" });
   text(s, "One app for school, work, gym, food and money,\nthat I can just talk to.", { x: L, y: 3.75, w: 7, h: 0.9, fontSize: 20, color: MUTED, objectName: an(2) });
   hair(s, L, 5.1, 5.6, 0, an(3, "wipe"));
-  [["$0", "SPENT"], ["3 WEEKS", "TO BUILD"], [String(COMMITS), "COMMITS"]].forEach(([v, l], i) => {
+  [["$0", "+ $20/MO CLAUDE PRO"], ["3 WEEKS", "TO BUILD"], [String(COMMITS), "COMMITS"]].forEach(([v, l], i) => {
     text(s, v, { x: L + i * 1.95, y: 5.3, w: 1.9, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(4 + i) });
     mono(s, l, { x: L + i * 1.95, y: 5.72, w: 1.9, h: 0.25, fontSize: 11, objectName: an(4 + i) });
   });
@@ -128,7 +128,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   phone(s, "today", 9.55, 0.7, 6.3, "!!phone-main", { glow: true, glowName: "!!glow" });
   notes(s, `Hi, I'm Ethan. For this project I built my own personal dashboard: one app for school, my job, the gym, food and money.
   The big idea is that I can just talk to it. Everything on these slides is the real app, which runs in any web browser and installs on my iPhone.
-  I built it in about three weeks with Claude Code, and it cost zero dollars.`);
+  I built it in about three weeks with Claude Code. Apart from the $20 a month I pay for Claude Pro, it cost nothing.`);
 }
 
 // 2. THE IDEA
@@ -152,8 +152,8 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 
 // 3. RULES + STACK
 {
-  const s = slide("CONTENT", "02 / RULES & STACK", "Built for $0, in a web browser");
-  const rules = [["$0", "No paid apps, no paid AI key"], ["Web", "Runs in any browser"], ["PWA", "Installs on my iPhone, no App Store"], ["Fresh", "Ideas only, never copied code"]];
+  const s = slide("CONTENT", "02 / RULES & STACK", "Free to run, except Claude Pro");
+  const rules = [["$0", "Free hosting, database and tools"], ["Web", "Runs in any browser"], ["PWA", "Installs on my iPhone, no App Store"], ["Fresh", "Ideas only, never copied code"]];
   rules.forEach(([v, l], i) => {
     const y = 2.0 + i * 1.18;
     text(s, v, { x: L, y, w: 1.9, h: 0.75, fontSize: 40, fontFace: LIGHT, color: i === 0 ? TEAL : INK, objectName: an(1 + i) });
@@ -173,17 +173,18 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   box(3.6, "APP", "Next.js on Vercel", "", 6);
   box(5.2, "DATA", "Supabase", "only I see my data", 7);
   s.addImage({ path: A("glow.png"), x: 10.75 + (R - 10.75) / 2 - 1.3, y: 4.16 - 1.3, w: 2.6, h: 2.6, transparency: 55, objectName: an(8, "fade") });
-  box(3.6, "AI", "Claude Pro", "MCP connector", 8, 10.75, R - 10.75, "+$0");
+  box(3.6, "AI", "Claude Pro", "MCP connector", 8, 10.75, R - 10.75, "$20/mo");
   // The punchline: what all of it costs per month.
   hair(s, 10.75, 5.35, R - 10.75, 0, an(9, "wipe"));
-  mono(s, "MONTHLY BILL", { x: 10.75, y: 5.5, w: R - 10.75, h: 0.22, fontSize: 10.5, objectName: an(9, "fade") });
-  text(s, "$0.00", { x: 10.75, y: 5.72, w: R - 10.75, h: 0.65, fontSize: 36, fontFace: LIGHT, color: TEAL, objectName: an(9) });
+  mono(s, "MY MONTHLY BILL", { x: 10.75, y: 5.5, w: R - 10.75, h: 0.22, fontSize: 10.5, objectName: an(9, "fade") });
+  text(s, "$20", { x: 10.75, y: 5.66, w: R - 10.75, h: 0.65, fontSize: 36, fontFace: LIGHT, color: TEAL, objectName: an(9) });
+  mono(s, "CLAUDE PRO · REST $0", { x: 10.75, y: 6.36, w: R - 10.75, h: 0.22, fontSize: 10.5, objectName: an(9, "fade") });
   const vline = (y, g) => s.addShape(pres.shapes.LINE, { x: bx + bw / 2, y, w: 0, h: 0.48, line: { color: HEX.teal, width: 1, endArrowType: "triangle" }, objectName: an(g, "wipe") });
   vline(3.12, 6);
   vline(4.72, 7);
   s.addShape(pres.shapes.LINE, { x: bx + bw, y: 4.16, w: 10.75 - bx - bw, h: 0, line: { color: HEX.teal, width: 1, beginArrowType: "triangle", endArrowType: "triangle" }, objectName: an(8, "wipe") });
-  notes(s, `We set four rules on day one. Zero dollars: no paid apps and no paid AI. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
-  On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my normal Claude Pro plan, so there's no AI bill.`);
+  notes(s, `We set four rules on day one. Free to run: free hosting, a free database and free tools. It has to run in a web browser, which was the teacher's one hard requirement. It installs on my iPhone like a real app without the App Store; that's called a PWA. And everything is written from scratch: we took ideas from other apps, never their code.
+  On the right is the stack. The website is Next.js, hosted free on Vercel. Data lives in Supabase, a free database where only I can see my data. And Claude plugs in through a connector on my Claude Pro plan. That's my one real cost, $20 a month, and it's also what I used to help write the code. Everything else is free.`);
 }
 
 // 4. ROADMAP
@@ -324,16 +325,16 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   There's also a calendar, reminders, habits and a morning and evening planner, all in the same app.`);
 }
 
-// 8. AI FOR $0
+// 8. AI, NO API BILL
 {
-  const s = slide("CONTENT", "07 / AI FOR $0", "Two kinds of AI, zero cost");
+  const s = slide("CONTENT", "07 / AI, NO API BILL", "Two kinds of AI, no API bill");
   // Left: Claude connector, as a chat.
   const pw = 5.55;
   panel(s, L, 1.95, pw, 4.55, an(1));
   const lx = L + 0.35, iw = pw - 0.7;
   mono(s, "CLAUDE CONNECTOR  ·  MCP", { x: lx, y: 2.25, w: iw, h: 0.25, fontSize: 11, color: TEAL, objectName: an(1) });
   text(s, "Claude reads and writes my dashboard", { x: lx, y: 2.55, w: iw, h: 0.4, fontSize: 19, fontFace: HEAD, objectName: an(1) });
-  text(s, "No API key, no bill.", { x: lx, y: 3.0, w: iw, h: 0.3, fontSize: 14, color: MUTED, objectName: an(1) });
+  text(s, "Uses my $20 Claude Pro plan.", { x: lx, y: 3.0, w: iw, h: 0.3, fontSize: 14, color: MUTED, objectName: an(1) });
   const bubble = (t, x, y, w, me, g) => {
     s.addText(t, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h: me ? 0.46 : 0.78, rectRadius: 0.12, fill: { color: me ? HEX.teal : "151C2C" }, line: { color: me ? HEX.teal : HEX.line, width: 0.75 }, fontSize: 14, color: me ? "05070D" : INK, bold: me, margin: [10, 10, 4, 4], valign: "middle", objectName: an(g) });
   };
@@ -356,14 +357,49 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     hair(s, rx, y + 0.62, rw, 0, an(6 + i, "wipe"));
   });
   phone(s, "food-photo", 9.83, 0.62, 6.25, an(5, "fade"), { glow: true, glowFile: "glow-amber", glowName: an(0, "fade"), glowT: 50 });
-  notes(s, `AI usually costs money through something called an API key. We found two ways around that.
-  On the left: a connector, using a standard called MCP, that lets Claude on my regular Pro plan read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
-  On the right: for quick food photos, we found a free, open-source image model called CLIP that runs right inside the browser on my phone. That's the real Add food screen. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.`);
+  notes(s, `Apps usually pay for AI per use, through something called an API key. We found two ways around that.
+  On the left: a connector, using a standard called MCP, that lets Claude on the Pro plan I already pay for read and write my dashboard. I can say "log my food photos," Claude looks at them, estimates the food, and only saves after I say yes.
+  On the right, and completely free: for quick food photos, we found an open-source image model called CLIP that runs right inside the browser on my phone. That's the real Add food screen. It guesses the food, I check the amount, and it's saved. The photo never gets uploaded.`);
 }
 
-// 9. PERSONALIZED
+// 9. OPEN SOURCE
 {
-  const s = slide("CONTENT", "08 / PERSONALIZED", "Built around my life, not a template");
+  const s = slide("CONTENT", "08 / OPEN SOURCE", "Open source did the heavy lifting");
+  // Three panels: what we installed, the AI and camera pieces, and the free data.
+  const cols = [
+    ["THE APP", [["Next.js + React", "the website", "MIT"], ["Supabase", "database + login", "Apache-2.0"], ["Tailwind", "the look", "MIT"], ["Vitest", "runs my 7,200+ tests", "MIT"]]],
+    ["AI + CAMERA", [["OpenAI CLIP", "names food in a photo", "MIT"], ["Transformers.js", "runs CLIP on my phone", "Apache-2.0"], ["MCP", "plugs Claude in", "MIT"], ["ZXing", "reads barcodes", "Apache-2.0"]]],
+    ["FREE DATA", [["USDA FoodData", "14,000+ foods", "PUBLIC DOMAIN"], ["Open Food Facts", "barcode products", "ODbL"], ["pdf.js", "reads my syllabus PDFs", "Apache-2.0"]]],
+  ];
+  const gap = 0.3, cw = (R - L - gap * 2) / 3, top = 1.95, ch = 3.75;
+  cols.forEach(([tag, rows], c) => {
+    const x = L + c * (cw + gap);
+    const g = 1 + c * 5;
+    panel(s, x, top, cw, ch, an(g));
+    mono(s, tag, { x: x + 0.3, y: top + 0.26, w: cw - 0.6, h: 0.25, fontSize: 12, color: TEAL, objectName: an(g) });
+    rows.forEach(([name, what, lic], i) => {
+      const y = top + 0.7 + i * 0.74;
+      text(s, name, { x: x + 0.3, y, w: cw - 1.7, h: 0.36, fontSize: 18, fontFace: HEAD, objectName: an(g + 1 + i) });
+      mono(s, lic, { x: x + cw - 1.65, y: y + 0.07, w: 1.35, h: 0.22, fontSize: 10, color: HEX.faint, align: "right", objectName: an(g + 1 + i, "fade") });
+      text(s, what, { x: x + 0.3, y: y + 0.34, w: cw - 0.6, h: 0.3, fontSize: 14, color: MUTED, objectName: an(g + 1 + i) });
+    });
+  });
+  // How AI helped me build it, in one line.
+  hair(s, L, 5.92, R - L, 0, an(16, "wipe"));
+  mono(s, "HOW I USED AI TO BUILD IT", { x: L, y: 6.06, w: 4, h: 0.25, fontSize: 11.5, color: TEAL, objectName: an(16, "fade") });
+  const how = ["Claude Code as my coding partner", "Studied 30 open-source apps for ideas", "Installed, never copied"]
+    .flatMap((w, i) => (i ? [{ text: "   ·   ", options: { color: HEX.faint } }, { text: w }] : [{ text: w }]));
+  text(s, how, { x: L, y: 6.4, w: R - L, h: 0.35, fontSize: 15, objectName: an(17, "wipe") });
+  notes(s, `I didn't build everything from nothing. Open source did a lot of the heavy lifting, and I want to give it credit.
+  The app itself runs on free, open-source tools: Next.js and React for the website, Supabase for the database and login, Tailwind for the look, and Vitest to run my tests.
+  The AI parts are open too. OpenAI's CLIP model names the food in a photo, and Transformers.js runs it right on my phone. MCP is the open standard that plugs Claude in. ZXing reads barcodes.
+  And the data is free: 14,000 foods from the USDA, which is public domain, and packaged foods from Open Food Facts.
+  How I used AI to build it: Claude Code was my coding partner. Before writing anything, we studied about 30 open-source apps for ideas. And the rule was: we install these tools as packages, the normal way, and never copy anyone's code into my project. Their licenses are on the slide.`);
+}
+
+// 10. PERSONALIZED
+{
+  const s = slide("CONTENT", "09 / PERSONALIZED", "Built around my life, not a template");
   const cells = [
     ["CLASSES", "My 8 real classes", "World History to AutoCAD"],
     ["WORK", "PRMI and Mike", "Knows LE, VOE and “primary”"],
@@ -391,10 +427,10 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   It runs on Arizona time, since we don't do daylight saving. And it remembers what I usually eat for breakfast, so logging it is one tap.`);
 }
 
-// 10. NUMBERS
+// 11. NUMBERS
 {
-  const s = slide("CONTENT", "09 / BY THE NUMBERS", "Three weeks of building");
-  const stats = [[String(COMMITS), "COMMITS"], [LINES, "LINES OF CODE"], [TESTS, "AUTOMATED TESTS"], ["$0", "SPENT"]];
+  const s = slide("CONTENT", "10 / BY THE NUMBERS", "Three weeks of building");
+  const stats = [[String(COMMITS), "COMMITS"], [LINES, "LINES OF CODE"], [TESTS, "AUTOMATED TESTS"], ["$0", "+ $20/MO CLAUDE PRO"]];
   const cw = (R - L) / 4;
   stats.forEach(([v, l], i) => {
     const x = L + i * cw;
@@ -425,13 +461,13 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
     }
   });
   notes(s, `Some numbers. ${COMMITS} commits: a commit is one saved step, and my teacher can read every one of them on GitHub.
-  About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And still zero dollars.
+  About 40,000 lines of code, all written from scratch. More than 7,000 automated tests run on every change, so new features don't break old ones. And besides Claude Pro, zero dollars.
   The chart shows commits per day. November 17th was the biggest day with 39, when the foundation went in. The second spike, November 23rd, was the gym rework and the voice stress tests. It came in bursts around school and work.`);
 }
 
-// 11. HARDEST BUG
+// 12. HARDEST BUG
 {
-  const s = slide("CONTENT", "10 / HARDEST BUG", "The iPhone mic only worked once");
+  const s = slide("CONTENT", "11 / HARDEST BUG", "The iPhone mic only worked once");
   // Six tries: five guesses (red), then the fix (teal).
   const x0 = 1.1, step = 1.29, y = 2.35;
   const tries = [["mute tap", "sounds"], ["one shared", "recognizer"], ["long / short", "modes"], ["iPhone audio", "session"], ["no sounds", "after mic"], ["fresh hidden", "page"]].map((t) => t.join("\n"));
@@ -467,50 +503,51 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   The biggest lesson of the whole project: when you're stuck, stop guessing and measure.`);
 }
 
-// 12. IMPROVING + NEXT
+// 13. WHAT I'M FIXING
 {
-  const s = slide("CONTENT", "11 / WHAT'S NEXT", "Still improving, and what comes next");
+  const s = slide("CONTENT", "12 / WHAT I'M FIXING", "What I'm fixing right now");
   const list = (x, w, tag, items, g0) => {
-    mono(s, tag, { x, y: 2.0, w, h: 0.25, fontSize: 11.5, color: TEAL, objectName: an(g0, "fade") });
-    hair(s, x, 2.4, w, 0, an(g0, "wipe"));
+    mono(s, tag, { x, y: 1.95, w, h: 0.25, fontSize: 13, color: TEAL, objectName: an(g0, "fade") });
+    hair(s, x, 2.35, w, 0, an(g0, "wipe"));
     items.forEach(([head, sub, tag, tone], i) => {
-      const y = 2.4 + i * 1.05;
+      const y = 2.35 + i * 1.2;
       const g = g0 + 1 + i;
-      text(s, head, { x, y: y + 0.3, w: w - 1.0, h: 0.42, fontSize: 20, fontFace: HEAD, objectName: an(g) });
+      text(s, head, { x, y: y + 0.25, w: w - 1.9, h: 0.42, fontSize: 20, fontFace: HEAD, objectName: an(g) });
+      text(s, sub, { x, y: y + 0.7, w: w - 0.2, h: 0.32, fontSize: 15, color: MUTED, objectName: an(g) });
       // A small status tag on the right of each row.
-      const tw = 0.2 + tag.length * 0.1;
+      const tw = 0.24 + tag.length * 0.1;
       const col = { teal: HEX.teal, amber: "FFB547", grey: HEX.muted }[tone];
-      s.addText(tag, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x: x + w - tw, y: y + 0.38, w: tw, h: 0.27, rectRadius: 0.135, fill: { color: col, transparency: 86 }, line: { color: col, width: 0.75, transparency: 30 }, fontFace: MONO, fontSize: 10, charSpacing: 0, color: col, align: "center", valign: "middle", margin: 0, objectName: an(g, "zoom") });
-      hair(s, x, y + 1.05, w, 0, an(g, "wipe"));
+      s.addText(tag, { isTextBox: true, shape: pres.shapes.ROUNDED_RECTANGLE, x: x + w - tw, y: y + 0.32, w: tw, h: 0.29, rectRadius: 0.145, fill: { color: col, transparency: 86 }, line: { color: col, width: 0.75, transparency: 30 }, fontFace: MONO, fontSize: 10.5, charSpacing: 0, color: col, align: "center", valign: "middle", margin: 0, objectName: an(g, "zoom") });
+      hair(s, x, y + 1.2, w, 0, an(g, "wipe"));
     });
   };
-  list(L, 3.95, "STILL IMPROVING", [
-    ["Long comma lists", "Found while making this deck, fixed with 1,201 new tests", "FIXED", "teal"],
-    ["Mixed-plate photos", "Guesses can be off, so I always check before saving", "CHECK", "grey"],
-    ["First photo is slow", "The AI model downloads once, then it's quick", "ONCE", "grey"],
-    ["“Log It” Shortcut", "The guide is written; I still need to set it up", "TO DO", "amber"],
+  const cw = (R - L - 0.6) / 2;
+  list(L, cw, "THE MIC", [
+    ["Long lists in one breath", "Comma lists got merged. Fixed, plus 1,201 tests.", "FIXED", "teal"],
+    ["Hearing how I really talk", "Every word it mishears becomes a new test", "ALWAYS", "amber"],
+    ["A Lock Screen button", "My “Log It” shortcut, still to set up", "TO DO", "grey"],
   ], 1);
-  // My Life screen: levels and XP are already there, rewards build on them.
-  phone(s, "life", 9.55, 0.62, 6.25, an(10, "float"), { glow: true, glowName: an(0, "fade"), glowT: 55 });
-  list(5.05, 3.95, "NEXT", [
-    ["Friends + rankings", "School-wide challenges, live rankings", "PHASE 5", "teal"],
-    ["Work email", "Sort my PRMI inbox, once IT says OK", "WAITING", "amber"],
-    ["Rewards + budgets", "Coins for a wishlist, monthly budgets", "LATER", "grey"],
-  ], 6);
-  notes(s, `It's not perfect yet, and it keeps getting better. While making this presentation I found that a long list separated by commas got merged into the wrong items. We fixed it the same week and added 1,201 new tests, so now it gets all four.
-  Photo guesses can be off on a mixed plate, which is why I always check before saving. The first photo is slow because the AI model downloads once. And I still need to set up the Log It shortcut on my phone.
-  Next: friends and school-wide leaderboards, help sorting my work email once IT approves it, and rewards and budgets. On the right is my Life screen: habits, levels and XP are already there, and rewards will build on top of them.`);
+  list(L + cw + 0.6, cw, "THE FOOD CAMERA", [
+    ["Barcode misreads", "Now reads twice and checks the last digit", "FIXED", "teal"],
+    ["Full plates of food", "It picks one food; Claude helps with the rest", "WORKING ON IT", "amber"],
+    ["The first photo is slow", "The AI model downloads once, then it's quick", "WORKING ON IT", "amber"],
+  ], 5);
+  mono(s, "AFTER THAT  ·  FRIENDS + SCHOOL-WIDE CHALLENGES", { x: L, y: 6.45, w: 8, h: 0.25, fontSize: 12, color: HEX.faint, objectName: an(9, "fade") });
+  notes(s, `This is what I'm working on right now. I use the mic and the food camera every single day, so those come first.
+  The mic: while making this presentation I found that when I said a long list with commas, it merged things together. I fixed it that same week and added 1,201 new tests. Every time it mishears something I actually said, like "skull crushers," that sentence becomes a new test, so it only gets better. And I still need to set up my one-tap Lock Screen button.
+  The food camera: barcodes sometimes read wrong, so now it reads twice and checks the last digit. A full plate is harder, because the phone picks one food, so for now Claude helps with those. And the first photo is slow because the AI model has to download once.
+  After that comes the social part: friends and school-wide challenges.`);
 }
 
-// 13. THANK YOU
+// 14. THANK YOU
 {
   const s = pres.addSlide({ masterName: "HERO" });
   mono(s, "THANK YOU", { x: L, y: 2.4, w: 5, h: 0.3, fontSize: 14, color: TEAL, objectName: an(1, "fade") });
   text(s, "Questions?", { x: L, y: 2.75, w: 7, h: 1.15, fontSize: 64, fontFace: HEAD, objectName: "!!hero-title" });
-  text(s, "One app for my whole day. Built from scratch, made for me, $0.", { x: L, y: 4.05, w: 7, h: 0.5, fontSize: 18, color: MUTED, objectName: an(2) });
+  text(s, "One app for my whole day. Built from scratch, made for me.", { x: L, y: 4.05, w: 7, h: 0.5, fontSize: 18, color: MUTED, objectName: an(2) });
   // The same numbers as the title slide, to close the loop.
   hair(s, L, 4.95, 5.6, 0, an(3, "wipe"));
-  [["$0", "SPENT"], ["3 WEEKS", "TO BUILD"], [String(COMMITS), "COMMITS"]].forEach(([v, l], i) => {
+  [["$0", "+ $20/MO CLAUDE PRO"], ["3 WEEKS", "TO BUILD"], [String(COMMITS), "COMMITS"]].forEach(([v, l], i) => {
     text(s, v, { x: L + i * 1.95, y: 5.15, w: 1.9, h: 0.4, fontSize: 20, fontFace: HEAD, objectName: an(4 + i) });
     mono(s, l, { x: L + i * 1.95, y: 5.57, w: 1.9, h: 0.25, fontSize: 11, objectName: an(4 + i) });
   });
@@ -519,7 +556,7 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   panel(s, 9.05, 1.85, 3.1, 3.55, an(8, "zoom"), { fill: "FFFFFF", fillT: 0, line: "FFFFFF", r: 0.12 });
   s.addImage({ path: A("qr2.png"), x: 9.3, y: 2.1, w: 2.6, h: 2.6, objectName: an(8, "zoom"), altText: "QR code to the live site" });
   mono(s, "SCAN TO TRY IT", { x: 9.05, y: 4.88, w: 3.1, h: 0.25, fontSize: 11.5, color: "05070D", align: "center", objectName: an(8, "zoom") });
-  notes(s, `That's my dashboard: one app for school, work, the gym, food and money that I can just talk to. Built from scratch, made for me, for zero dollars.
+  notes(s, `That's my dashboard: one app for school, work, the gym, food and money that I can just talk to. Built from scratch and made for me, and the only thing it costs is my Claude Pro plan.
   The QR code opens the live site. Thank you! Any questions?`);
 }
 
