@@ -136,14 +136,18 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
 // 2. THE IDEA
 {
   const s = slide("CONTENT", "01 / THE IDEA", "My day was spread across five apps");
-  text(s, [{ text: "One button.", options: { breakLine: true } }, { text: "Just talk.", options: { color: TEAL } }], { x: L, y: 2.1, w: 6.5, h: 2.0, fontSize: 60, fontFace: HEAD, objectName: an(1) });
-  text(s, "I press one button and say it. The app puts it in the right place.", { x: L, y: 4.25, w: 5.6, h: 0.8, fontSize: 20, color: MUTED, objectName: an(2) });
+  text(s, "One button.", { x: L, y: 2.1, w: 6.5, h: 1.0, fontSize: 60, fontFace: HEAD, objectName: an(1) });
+  text(s, "Just talk.", { x: L, y: 3.08, w: 6.5, h: 1.0, fontSize: 60, fontFace: HEAD, color: TEAL, objectName: an(3, "zoom") });
+  text(s, "I press one button and say it. The app puts it in the right place.", { x: L, y: 4.25, w: 5.6, h: 0.8, fontSize: 20, color: MUTED, objectName: an(5) });
   // The five apps it replaces, one word each.
-  hair(s, L, 5.5, 6.3, 0, an(3, "wipe"));
-  mono(s, "REPLACES", { x: L, y: 5.68, w: 3, h: 0.25, fontSize: 12, color: TEAL, objectName: an(3, "fade") });
-  // One line with even gaps: School · Work · Gym · Food · Money
-  const row = ["School", "Work", "Gym", "Food", "Money"].flatMap((w, i) => (i ? [{ text: "  ·  ", options: { color: HEX.faint } }, { text: w }] : [{ text: w }]));
-  text(s, row, { x: L, y: 6.0, w: 7, h: 0.42, fontSize: 20, fontFace: HEAD, objectName: an(4, "wipe") });
+  hair(s, L, 5.5, 6.3, 0, an(6, "wipe"));
+  mono(s, "REPLACES", { x: L, y: 5.68, w: 3, h: 0.25, fontSize: 12, color: TEAL, objectName: an(6, "fade") });
+  // One word at a time, with even gaps: School · Work · Gym · Food · Money (x measured from the render).
+  const words = [["School", 0.7], ["Work", 1.925], ["Gym", 2.975], ["Food", 3.925], ["Money", 4.94]];
+  words.forEach(([w, x], i) => {
+    text(s, w, { x, y: 6.0, w: 1.3, h: 0.42, fontSize: 20, fontFace: HEAD, objectName: an(7 + i, "zoom") });
+    if (i) text(s, "·", { x: x - 0.25, y: 6.0, w: 0.2, h: 0.42, fontSize: 20, fontFace: HEAD, color: HEX.faint, align: "center", objectName: an(7 + i, "fade") });
+  });
   // The real talk screen, right after one sentence.
   phone(s, "talk-workout", 9.35, 0.62, 6.25, "!!phone-main", { glow: true, glowName: "!!glow", glowT: 45 });
   notes(s, `Before this, my life was spread across five apps: homework, work tasks, the gym, calories and money.
@@ -534,6 +538,13 @@ const notes = (s, t) => s.addNotes(t.replace(/^\s+/gm, "").trim());
   const s = slide("CONTENT", "12 / WHAT I'M FIXING", "What I'm fixing right now");
   const list = (x, w, tag, items, g0) => {
     mono(s, tag, { x, y: 1.95, w, h: 0.25, fontSize: 13, color: TEAL, objectName: an(g0, "fade") });
+    // A small meter: one segment per item, colored by its status.
+    const done = items.filter((it) => it[2] === "FIXED").length;
+    mono(s, `${done} OF ${items.length} FIXED`, { x: x + w - 3.2, y: 1.95, w: 1.95, h: 0.25, fontSize: 11, color: MUTED, align: "right", objectName: an(g0, "fade") });
+    items.forEach((it, k) => {
+      const col = { teal: HEX.teal, amber: "FFB547", grey: "3A4560" }[it[3]];
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + w - 1.1 + k * 0.37, y: 2.03, w: 0.31, h: 0.09, rectRadius: 0.045, fill: { color: col, transparency: it[3] === "amber" ? 40 : 0 }, line: { color: col, width: 0, transparency: 100 }, objectName: an(g0 + 1 + k, "wipe") });
+    });
     hair(s, x, 2.35, w, 0, an(g0, "wipe"));
     items.forEach(([head, sub, tag, tone], i) => {
       const y = 2.35 + i * 1.2;
